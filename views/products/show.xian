@@ -1,0 +1,94 @@
+{{> head}}
+<body class="bg-gray-100">
+<div class="flex min-h-screen">
+{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">
+  {{> flash}}
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">{{product.name}}</h1>
+    <div class="flex gap-3">
+      {{#if canManage}}
+      <a href="/products/{{product.id}}/edit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Edit</a>
+      {{/if}}
+      <a href="/products" class="px-4 py-2 border rounded text-gray-600 bg-white">Back</a>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-6 mb-6">
+    <div class="flex items-center gap-3 mb-4">
+      <span class="px-2 py-0.5 rounded text-xs {{product.stockClass}}">{{product.stockText}}</span>
+      <span class="px-2 py-0.5 rounded text-xs {{#if product.isActive}}bg-green-100 text-green-800{{else}}bg-gray-200 text-gray-600{{/if}}">{{product.statusText}}</span>
+      <span class="text-gray-500 text-sm">{{product.sku}} &middot; {{product.barcode}}</span>
+    </div>
+    <div class="grid md:grid-cols-4 gap-4 text-sm">
+      <div><p class="text-gray-500">Quantity</p><p class="text-xl font-bold">{{product.quantity}} {{product.unit}}</p></div>
+      <div><p class="text-gray-500">Min / Max Stock</p><p class="font-medium">{{product.minStockLevel}} / {{product.maxStockLevel}}</p></div>
+      <div><p class="text-gray-500">Unit Price</p><p class="font-medium">{{product.unitPriceText}}</p></div>
+      <div><p class="text-gray-500">Cost Price</p><p class="font-medium">{{product.costPriceText}}</p></div>
+      <div><p class="text-gray-500">Stock Value</p><p class="font-medium">{{product.stockValueText}}</p></div>
+      <div><p class="text-gray-500">Category</p><p class="font-medium">{{product.categoryName}}</p></div>
+      <div><p class="text-gray-500">Supplier</p><p class="font-medium">{{product.supplierName}}</p></div>
+      <div><p class="text-gray-500">Location</p><p class="font-medium">{{product.location}}</p></div>
+    </div>
+    <p class="text-sm text-gray-600 mt-4">{{product.description}}</p>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6">
+    {{#if canManage}}
+    <div class="bg-white rounded-lg shadow p-4 h-fit">
+      <h2 class="font-semibold mb-3">Adjust Stock</h2>
+      <form method="POST" action="/products/{{product.id}}/adjust-stock" class="space-y-3">
+        <div>
+          <label class="block text-sm font-medium mb-1">Type</label>
+          <select name="type" class="w-full p-2 border rounded">
+            <option value="in">Stock In</option>
+            <option value="out">Stock Out</option>
+            <option value="adjustment">Adjustment</option>
+            <option value="return">Return</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Quantity</label>
+          <input type="number" name="quantity" min="1" class="w-full p-2 border rounded" required>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Reason</label>
+          <input type="text" name="reason" class="w-full p-2 border rounded" placeholder="e.g. Sold to customer">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Notes</label>
+          <textarea name="notes" rows="2" class="w-full p-2 border rounded"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Apply Adjustment</button>
+      </form>
+    </div>
+    {{/if}}
+
+    <div class="bg-white rounded-lg shadow p-4 {{#if canManage}}lg:col-span-2{{else}}lg:col-span-3{{/if}}">
+      <h2 class="font-semibold mb-3">Recent Movements</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-gray-500 border-b">
+            <th class="py-2">Type</th><th>Qty</th><th>Reason</th><th>Ref</th><th>By</th><th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each movements}}
+          <tr class="border-b">
+            <td class="py-2"><span class="px-2 py-0.5 rounded text-xs {{typeBadge}}">{{type}}</span></td>
+            <td>{{quantityText}}</td>
+            <td>{{reason}}</td>
+            <td class="text-gray-500">{{referenceText}}</td>
+            <td>{{userName}}</td>
+            <td class="text-gray-500">{{dateText}}</td>
+          </tr>
+          {{else}}
+          <tr><td colspan="6" class="py-4 text-center text-gray-400">No movements yet.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</div>
+{{> footer }}

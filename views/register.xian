@@ -1,0 +1,17 @@
+{{> head}}
+<body class="bg-gray-50">
+  <div class="flex flex-col items-center mt-16">
+    <h1 class="text-3xl font-bold text-slate-800">Rekta Build</h1>
+    <p class="text-sm text-gray-500 mt-1">Inventory Management System</p>
+    <form class="flex flex-col w-96 p-6 mt-6 bg-white border rounded-lg shadow" method="POST" action="/register">
+      <h2 class="text-xl font-bold mb-4 text-center">Register</h2>
+      {{> flash}}
+      <input type="text" name="name" placeholder="Name" class="mb-2 p-2 border rounded" required />
+      <input type="email" name="email" placeholder="Email" class="mb-2 p-2 border rounded" required />
+      <input type="password" name="password" placeholder="Password (min. 8 characters)" class="mb-2 p-2 border rounded" required />
+      <input type="password" name="password_confirmation" placeholder="Confirm password" class="mb-2 p-2 border rounded" required />
+      <button type="submit" class="bg-green-600 text-white p-2 rounded hover:bg-green-700">Register</button>
+      <a href="/login" class="text-blue-700 mt-3 text-center">Already have an account? Login</a>
+    </form>
+  </div>
+{{> footer }}

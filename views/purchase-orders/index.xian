@@ -1,0 +1,58 @@
+{{> head}}
+<body class="bg-gray-100">
+<div class="flex min-h-screen">
+{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">
+  {{> flash}}
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Purchase Orders</h1>
+    <a href="/purchase-orders/new" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">+ New Order</a>
+  </div>
+
+  <form method="GET" action="/purchase-orders" class="bg-white rounded-lg shadow p-4 mb-4 flex flex-wrap gap-3">
+    <select name="status" class="p-2 border rounded">
+      <option value="" {{#if allSelected}}selected{{/if}}>All statuses</option>
+      {{#each statuses}}
+      <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+      {{/each}}
+    </select>
+    <select name="supplier_id" class="p-2 border rounded">
+      <option value="">All suppliers</option>
+      {{#each suppliers}}
+      <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+      {{/each}}
+    </select>
+    <button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded">Filter</button>
+  </form>
+
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-gray-500 border-b bg-gray-50">
+          <th class="p-3">Order #</th><th class="p-3">Supplier</th><th class="p-3">Items</th>
+          <th class="p-3">Total</th><th class="p-3">Status</th><th class="p-3">Expected</th>
+          <th class="p-3">Created By</th><th class="p-3">Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each orders}}
+        <tr class="border-b hover:bg-gray-50">
+          <td class="p-3"><a href="/purchase-orders/{{id}}" class="text-blue-600 hover:underline font-medium">{{orderNumber}}</a></td>
+          <td class="p-3">{{supplierName}}</td>
+          <td class="p-3">{{itemsCount}}</td>
+          <td class="p-3">{{totalText}}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded text-xs {{statusBadge}}">{{status}}</span></td>
+          <td class="p-3 text-gray-500">{{expectedText}}</td>
+          <td class="p-3">{{userName}}</td>
+          <td class="p-3 text-gray-500">{{dateText}}</td>
+        </tr>
+        {{else}}
+        <tr><td colspan="8" class="p-6 text-center text-gray-400">No purchase orders found.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{> pagination}}
+</main>
+</div>
+{{> footer }}

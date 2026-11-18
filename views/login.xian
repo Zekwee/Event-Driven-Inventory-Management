@@ -1,0 +1,15 @@
+{{> head}}
+<body class="bg-gray-50">
+  <div class="flex flex-col items-center mt-16">
+    <h1 class="text-3xl font-bold text-slate-800">Rekta Build</h1>
+    <p class="text-sm text-gray-500 mt-1">Inventory Management System</p>
+    <form class="flex flex-col w-96 p-6 mt-6 bg-white border rounded-lg shadow" method="POST" action="/login">
+      <h2 class="text-xl font-bold mb-4 text-center">Login</h2>
+      {{> flash}}
+      <input type="email" name="email" placeholder="Email" class="mb-2 p-2 border rounded" required />
+      <input type="password" name="password" placeholder="Password" class="mb-2 p-2 border rounded" required />
+      <button type="submit" class="bg-blue-600 text-white p-2 rounded hover:bg-blue-700">Login</button>
+      <a href="/register" class="text-blue-700 mt-3 text-center">Don't have an account? Register</a>
+    </form>
+  </div>
+{{> footer }}

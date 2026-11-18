@@ -1,0 +1,16 @@
+{{#if pagination}}
+<div class="mt-4 flex items-center justify-between text-sm">
+  <p class="text-gray-600">Page {{pagination.current}} of {{pagination.totalPages}} &middot; {{pagination.total}} total</p>
+  <div class="space-x-1">
+    {{#if pagination.hasPrev}}
+    <a href="?page={{pagination.prevPage}}{{filterQs}}" class="inline-block px-3 py-1 border rounded bg-white">&laquo; Prev</a>
+    {{/if}}
+    {{#each pagination.pages}}
+    <a href="?page={{num}}{{../filterQs}}" class="inline-block px-3 py-1 border rounded {{#if isCurrent}}bg-blue-600 text-white border-blue-600{{else}}bg-white{{/if}}">{{num}}</a>
+    {{/each}}
+    {{#if pagination.hasNext}}
+    <a href="?page={{pagination.nextPage}}{{filterQs}}" class="inline-block px-3 py-1 border rounded bg-white">Next &raquo;</a>
+    {{/if}}
+  </div>
+</div>
+{{/if}}

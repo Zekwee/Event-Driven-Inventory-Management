@@ -1,0 +1,80 @@
+{{> head}}
+<body class="bg-gray-100">
+<div class="flex min-h-screen">
+{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">
+  {{> flash}}
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">{{supplier.name}}</h1>
+    <div class="flex gap-3">
+      {{#if canManage}}
+      <a href="/suppliers/{{supplier.id}}/edit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Edit</a>
+      {{/if}}
+      <a href="/suppliers" class="px-4 py-2 border rounded text-gray-600 bg-white">Back</a>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-6 mb-6">
+    <div class="grid md:grid-cols-3 gap-4 text-sm">
+      <div><p class="text-gray-500">Contact Person</p><p class="font-medium">{{#if supplier.contactPerson}}{{supplier.contactPerson}}{{else}}-{{/if}}</p></div>
+      <div><p class="text-gray-500">Email</p><p class="font-medium">{{#if supplier.email}}{{supplier.email}}{{else}}-{{/if}}</p></div>
+      <div><p class="text-gray-500">Phone</p><p class="font-medium">{{#if supplier.phone}}{{supplier.phone}}{{else}}-{{/if}}</p></div>
+      <div><p class="text-gray-500">Address</p><p class="font-medium">{{#if supplier.address}}{{supplier.address}}{{else}}-{{/if}}</p></div>
+      <div><p class="text-gray-500">City / Country</p><p class="font-medium">{{#if supplier.city}}{{supplier.city}}{{else}}-{{/if}} {{#if supplier.country}}({{supplier.country}}){{/if}}</p></div>
+      <div><p class="text-gray-500">Status</p>
+        <p><span class="px-2 py-0.5 rounded text-xs {{#if supplier.isActive}}bg-green-100 text-green-800{{else}}bg-gray-200 text-gray-600{{/if}}">{{#if supplier.isActive}}Active{{else}}Inactive{{/if}}</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-lg shadow p-4">
+      <h2 class="font-semibold mb-3">Products ({{productsCount}})</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-gray-500 border-b">
+            <th class="py-2">Product</th><th>SKU</th><th>Category</th><th>Qty</th><th>Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each products}}
+          <tr class="border-b">
+            <td class="py-2"><a href="/products/{{id}}" class="text-blue-600 hover:underline">{{name}}</a></td>
+            <td class="text-gray-500">{{sku}}</td>
+            <td>{{categoryName}}</td>
+            <td>{{quantity}} {{unit}}</td>
+            <td>{{unitPriceText}}</td>
+          </tr>
+          {{else}}
+          <tr><td colspan="5" class="py-4 text-center text-gray-400">No products.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-4">
+      <h2 class="font-semibold mb-3">Recent Purchase Orders</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-gray-500 border-b">
+            <th class="py-2">Order</th><th>Status</th><th>Total</th><th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each orders}}
+          <tr class="border-b">
+            <td class="py-2"><a href="/purchase-orders/{{id}}" class="text-blue-600 hover:underline">{{orderNumber}}</a></td>
+            <td><span class="px-2 py-0.5 rounded text-xs {{statusBadge}}">{{status}}</span></td>
+            <td>{{totalText}}</td>
+            <td class="text-gray-500">{{dateText}}</td>
+          </tr>
+          {{else}}
+          <tr><td colspan="4" class="py-4 text-center text-gray-400">No purchase orders.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</div>
+{{> footer }}

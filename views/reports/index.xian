@@ -1,0 +1,141 @@
+{{> head}}
+<body class="bg-gray-100">
+<div class="flex min-h-screen">
+{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">
+  {{> flash}}
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Reports</h1>
+    <form method="GET" action="/reports" class="flex items-center gap-2 text-sm">
+      <label class="text-gray-600">Period:</label>
+      <select name="period" class="p-2 border rounded" onchange="this.form.submit()">
+        {{#each periods}}
+        <option value="{{value}}" {{#if selected}}selected{{/if}}>Last {{value}} days</option>
+        {{/each}}
+      </select>
+    </form>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-lg shadow p-4">
+      <p class="text-xs uppercase text-gray-500">Total Products</p>
+      <p class="text-2xl font-bold mt-1">{{summary.totalProducts}}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4">
+      <p class="text-xs uppercase text-gray-500">Stock Value</p>
+      <p class="text-2xl font-bold mt-1">{{summary.totalValueText}}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4">
+      <p class="text-xs uppercase text-gray-500">Low Stock</p>
+      <p class="text-2xl font-bold mt-1 text-yellow-600">{{summary.lowStock}}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4">
+      <p class="text-xs uppercase text-gray-500">Out of Stock</p>
+      <p class="text-2xl font-bold mt-1 text-red-600">{{summary.outOfStock}}</p>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow p-4">
+      <h2 class="font-semibold mb-3">Inventory by Category</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-gray-500 border-b">
+            <th class="py-2">Category</th><th>Products</th><th>Units</th><th>Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each byCategory}}
+          <tr class="border-b">
+            <td class="py-2">{{category}}</td>
+            <td>{{productsCount}}</td>
+            <td>{{totalQuantity}}</td>
+            <td>{{totalValueText}}</td>
+          </tr>
+          {{else}}
+          <tr><td colspan="4" class="py-4 text-center text-gray-400">No data.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-4">
+      <h2 class="font-semibold mb-3">Stock Movements (last {{period}} days)</h2>
+      <div class="grid grid-cols-4 gap-3 text-center mb-4">
+        <div class="rounded bg-green-50 p-3"><p class="text-xs text-gray-500">In</p><p class="text-xl font-bold text-green-700">{{movementStats.in}}</p></div>
+        <div class="rounded bg-red-50 p-3"><p class="text-xs text-gray-500">Out</p><p class="text-xl font-bold text-red-700">{{movementStats.out}}</p></div>
+        <div class="rounded bg-blue-50 p-3"><p class="text-xs text-gray-500">Adjust</p><p class="text-xl font-bold text-blue-700">{{movementStats.adjustment}}</p></div>
+        <div class="rounded bg-purple-50 p-3"><p class="text-xs text-gray-500">Return</p><p class="text-xl font-bold text-purple-700">{{movementStats.return}}</p></div>
+      </div>
+      <canvas id="movementChart" height="120" data-labels="{{chartLabels}}" data-in="{{chartIn}}" data-out="{{chartOut}}"></canvas>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6">
+    <div class="bg-white rounded-lg shadow p-4">
+      <h2 class="font-semibold mb-3">Top Products by Value</h2>
+      <table class="w-full text-sm">
+        <tbody>
+          {{#each topByValue}}
+          <tr class="border-b">
+            <td class="py-2">{{name}}<p class="text-xs text-gray-500">{{sku}}</p></td>
+            <td class="text-right">{{valueText}}</td>
+          </tr>
+          {{else}}
+          <tr><td class="py-4 text-center text-gray-400">No data.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-4">
+      <h2 class="font-semibold mb-3">Top Products by Movements</h2>
+      <table class="w-full text-sm">
+        <tbody>
+          {{#each topByMovement}}
+          <tr class="border-b">
+            <td class="py-2">{{name}}<p class="text-xs text-gray-500">{{sku}}</p></td>
+            <td class="text-right">{{movements}} moves</td>
+          </tr>
+          {{else}}
+          <tr><td class="py-4 text-center text-gray-400">No data.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-4">
+      <h2 class="font-semibold mb-3">Purchase Orders</h2>
+      <table class="w-full text-sm">
+        <tbody>
+          <tr class="border-b"><td class="py-2">Draft</td><td class="text-right">{{orderStats.draft}}</td></tr>
+          <tr class="border-b"><td class="py-2">Pending</td><td class="text-right">{{orderStats.pending}}</td></tr>
+          <tr class="border-b"><td class="py-2">Approved</td><td class="text-right">{{orderStats.approved}}</td></tr>
+          <tr class="border-b"><td class="py-2">Received</td><td class="text-right">{{orderStats.received}}</td></tr>
+          <tr class="border-b"><td class="py-2">Cancelled</td><td class="text-right">{{orderStats.cancelled}}</td></tr>
+          <tr><td class="py-2 font-semibold">Total Spend (received)</td><td class="text-right font-bold">{{totalSpendText}}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+  (function () {
+    var el = document.getElementById("movementChart");
+    if (!el || typeof Chart === "undefined") return;
+    new Chart(el, {
+      type: "line",
+      data: {
+        labels: JSON.parse(el.dataset.labels || "[]"),
+        datasets: [
+          { label: "In", data: JSON.parse(el.dataset.in || "[]"), borderColor: "#16a34a", tension: 0.2 },
+          { label: "Out", data: JSON.parse(el.dataset.out || "[]"), borderColor: "#dc2626", tension: 0.2 }
+        ]
+      },
+      options: { scales: { y: { beginAtZero: true } } }
+    });
+  })();
+</script>
+{{> footer }}

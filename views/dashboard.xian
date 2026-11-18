@@ -1,0 +1,114 @@
+{{> head}}
+<body class="bg-gray-100">
+<div class="flex min-h-screen">
+{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">
+  {{> flash}}
+  <h1 class="text-2xl font-bold mb-6">Dashboard</h1>
+
+  <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
+    <div class="bg-white rounded-lg shadow p-4">
+      <p class="text-xs uppercase text-gray-500">Products</p>
+      <p class="text-2xl font-bold mt-1">{{totalProducts}}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4">
+      <p class="text-xs uppercase text-gray-500">Categories</p>
+      <p class="text-2xl font-bold mt-1">{{totalCategories}}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4">
+      <p class="text-xs uppercase text-gray-500">Suppliers</p>
+      <p class="text-2xl font-bold mt-1">{{totalSuppliers}}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4">
+      <p class="text-xs uppercase text-gray-500">Stock Value</p>
+      <p class="text-2xl font-bold mt-1">${{totalStockValue}}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4">
+      <p class="text-xs uppercase text-gray-500">Low Stock</p>
+      <p class="text-2xl font-bold mt-1 text-yellow-600">{{lowStockCount}}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4">
+      <p class="text-xs uppercase text-gray-500">Out of Stock</p>
+      <p class="text-2xl font-bold mt-1 text-red-600">{{outOfStockCount}}</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-4 mb-8">
+    <h2 class="font-semibold mb-3">Stock Value by Category</h2>
+    <canvas id="stockChart" height="70" data-labels="{{chartLabels}}" data-values="{{chartValues}}"></canvas>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-lg shadow p-4">
+      <h2 class="font-semibold mb-3">Recent Stock Movements</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-gray-500 border-b">
+            <th class="py-2">Product</th><th>Type</th><th>Qty</th><th>By</th><th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each movements}}
+          <tr class="border-b">
+            <td class="py-2">{{productName}}</td>
+            <td><span class="px-2 py-0.5 rounded text-xs {{typeBadge}}">{{type}}</span></td>
+            <td>{{quantityText}}</td>
+            <td>{{userName}}</td>
+            <td class="text-gray-500">{{dateText}}</td>
+          </tr>
+          {{else}}
+          <tr><td colspan="5" class="py-4 text-center text-gray-400">No movements yet.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-4">
+      <h2 class="font-semibold mb-3">Recent Purchase Orders</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-gray-500 border-b">
+            <th class="py-2">Order</th><th>Supplier</th><th>Status</th><th>By</th><th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each orders}}
+          <tr class="border-b">
+            <td class="py-2"><a class="text-blue-600 hover:underline" href="/purchase-orders/{{id}}">{{orderNumber}}</a></td>
+            <td>{{supplierName}}</td>
+            <td><span class="px-2 py-0.5 rounded text-xs {{statusBadge}}">{{status}}</span></td>
+            <td>{{userName}}</td>
+            <td class="text-gray-500">{{dateText}}</td>
+          </tr>
+          {{else}}
+          <tr><td colspan="5" class="py-4 text-center text-gray-400">No purchase orders yet.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+  (function () {
+    var el = document.getElementById("stockChart");
+    if (!el || typeof Chart === "undefined") return;
+    new Chart(el, {
+      type: "bar",
+      data: {
+        labels: JSON.parse(el.dataset.labels || "[]"),
+        datasets: [{
+          label: "Stock Value ($)",
+          data: JSON.parse(el.dataset.values || "[]"),
+          backgroundColor: "#2563eb"
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  })();
+</script>
+{{> footer }}

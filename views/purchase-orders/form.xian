@@ -1,0 +1,159 @@
+{{> head}}
+<body class="bg-gray-100">
+<div class="flex min-h-screen">
+{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">
+  {{> flash}}
+  <h1 class="text-2xl font-bold mb-6">{{title}}</h1>
+
+  <form method="POST" action="{{action}}" id="po-form" class="space-y-4">
+    <div class="bg-white rounded-lg shadow p-6 grid md:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Supplier *</label>
+        <select name="supplier_id" class="w-full p-2 border rounded" required>
+          <option value="">Select a supplier</option>
+          {{#each suppliers}}
+          <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+          {{/each}}
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Expected Date</label>
+        <input type="date" name="expected_date" value="{{order.expectedDate}}" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Notes</label>
+        <input type="text" name="notes" value="{{order.notes}}" class="w-full p-2 border rounded">
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="font-semibold">Items</h2>
+        <button type="button" id="add-item" class="bg-gray-800 text-white px-3 py-1 rounded text-sm">+ Add Item</button>
+      </div>
+      <table class="w-full text-sm" id="items-table" data-products="{{productsJson}}" data-items="{{itemsJson}}">
+        <thead>
+          <tr class="text-left text-gray-500 border-b">
+            <th class="py-2 w-1/2">Product</th><th>Qty</th><th>Unit Price</th><th>Total</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="items-body"></tbody>
+      </table>
+      <div class="flex justify-end gap-8 mt-4 text-sm font-medium">
+        <p>Subtotal: <span id="subtotal" class="font-bold">$0.00</span></p>
+        <p>Tax (10%): <span id="tax" class="font-bold">$0.00</span></p>
+        <p>Total: <span id="total" class="font-bold text-blue-700">$0.00</span></p>
+      </div>
+    </div>
+
+    <div class="flex gap-3">
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Save Order</button>
+      <a href="/purchase-orders" class="px-4 py-2 border rounded text-gray-600 bg-white">Cancel</a>
+    </div>
+  </form>
+</main>
+</div>
+<script>
+  (function () {
+    var table = document.getElementById("items-table");
+    var products = JSON.parse(table.dataset.products || "[]");
+    var existing = JSON.parse(table.dataset.items || "[]");
+    var body = document.getElementById("items-body");
+
+    function money(n) { return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    function recalc() {
+      var subtotal = 0;
+      body.querySelectorAll("tr").forEach(function (tr) {
+        var qty = parseFloat(tr.querySelector(".item-qty").value) || 0;
+        var price = parseFloat(tr.querySelector(".item-price").value) || 0;
+        var line = qty * price;
+        subtotal += line;
+        tr.querySelector(".item-total").textContent = money(line);
+      });
+      var tax = Math.round(subtotal * 0.10 * 100) / 100;
+      document.getElementById("subtotal").textContent = money(subtotal);
+      document.getElementById("tax").textContent = money(tax);
+      document.getElementById("total").textContent = money(subtotal + tax);
+    }
+
+    function addRow(productId, qty, price) {
+      var tr = document.createElement("tr");
+      tr.className = "border-b";
+
+      var tdProduct = document.createElement("td");
+      tdProduct.className = "py-2 pr-2";
+      var select = document.createElement("select");
+      select.name = "product_id[]";
+      select.required = true;
+      select.className = "w-full p-2 border rounded item-product";
+      var empty = document.createElement("option");
+      empty.value = "";
+      empty.textContent = "Select a product";
+      select.appendChild(empty);
+      products.forEach(function (p) {
+        var opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.name + " (" + p.sku + ")";
+        opt.dataset.price = p.costPrice;
+        if (productId && String(p.id) === String(productId)) opt.selected = true;
+        select.appendChild(opt);
+      });
+      select.addEventListener("change", function () {
+        var chosen = select.options[select.selectedIndex];
+        if (chosen && chosen.dataset.price !== undefined) {
+          tr.querySelector(".item-price").value = Number(chosen.dataset.price).toFixed(2);
+        }
+        recalc();
+      });
+      tdProduct.appendChild(select);
+
+      var tdQty = document.createElement("td");
+      var qtyInput = document.createElement("input");
+      qtyInput.type = "number"; qtyInput.name = "quantity[]"; qtyInput.min = "1";
+      qtyInput.required = true; qtyInput.value = qty || 1;
+      qtyInput.className = "w-24 p-2 border rounded item-qty";
+      qtyInput.addEventListener("input", recalc);
+      tdQty.appendChild(qtyInput);
+
+      var tdPrice = document.createElement("td");
+      var priceInput = document.createElement("input");
+      priceInput.type = "number"; priceInput.name = "unit_price[]"; priceInput.min = "0";
+      priceInput.step = "0.01"; priceInput.required = true;
+      priceInput.value = price !== undefined && price !== null ? Number(price).toFixed(2) : "0.00";
+      priceInput.className = "w-28 p-2 border rounded item-price";
+      priceInput.addEventListener("input", recalc);
+      tdPrice.appendChild(priceInput);
+
+      var tdTotal = document.createElement("td");
+      tdTotal.className = "item-total text-gray-700";
+      tdTotal.textContent = "$0.00";
+
+      var tdRemove = document.createElement("td");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "Remove";
+      btn.className = "text-red-600 text-xs";
+      btn.addEventListener("click", function () {
+        tr.remove();
+        recalc();
+      });
+      tdRemove.appendChild(btn);
+
+      tr.appendChild(tdProduct); tr.appendChild(tdQty);
+      tr.appendChild(tdPrice); tr.appendChild(tdTotal); tr.appendChild(tdRemove);
+      body.appendChild(tr);
+      recalc();
+    }
+
+    document.getElementById("add-item").addEventListener("click", function () { addRow(); });
+
+    if (existing.length) {
+      existing.forEach(function (item) { addRow(item.productId, item.quantity, item.unitPrice); });
+    } else {
+      addRow();
+    }
+  })();
+</script>
+{{> footer }}

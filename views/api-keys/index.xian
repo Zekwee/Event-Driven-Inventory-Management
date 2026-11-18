@@ -1,0 +1,74 @@
+{{> head}}
+<body class="bg-gray-100">
+<div class="flex min-h-screen">
+{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">
+  {{> flash}}
+  <h1 class="text-2xl font-bold mb-6">API Keys</h1>
+  <p class="text-sm text-gray-600 mb-6">
+    Each ERP module gets its own key. Send it as
+    <code class="bg-gray-200 px-1 rounded">Authorization: Bearer &lt;key&gt;</code>
+    or <code class="bg-gray-200 px-1 rounded">X-API-Key: &lt;key&gt;</code> on every
+    <code class="bg-gray-200 px-1 rounded">/api/v1</code> request.
+  </p>
+
+  {{#if generatedKey}}
+  <div class="mb-6 p-4 rounded bg-yellow-50 border border-yellow-300">
+    <p class="font-semibold text-yellow-800">New key for "{{generatedModule}}" — copy it now, it will not be shown again:</p>
+    <code class="block mt-2 p-2 bg-white border rounded break-all text-sm">{{generatedKey}}</code>
+  </div>
+  {{/if}}
+
+  <div class="bg-white rounded-lg shadow p-6 mb-6 max-w-xl">
+    <h2 class="font-semibold mb-3">Issue New Key</h2>
+    <form method="POST" action="/api-keys" class="flex flex-wrap gap-3 items-end">
+      <div class="flex-1 min-w-[180px]">
+        <label class="block text-sm font-medium mb-1">Module name</label>
+        <input type="text" name="module_name" placeholder="e.g. sales, purchasing" class="w-full p-2 border rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Role</label>
+        <select name="role" class="p-2 border rounded">
+          {{#each roles}}
+          <option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>
+          {{/each}}
+        </select>
+      </div>
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Generate</button>
+    </form>
+    <p class="text-xs text-gray-500 mt-2">staff = read + create orders only &middot; manager = write access &middot; admin = full access incl. deletes</p>
+  </div>
+
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-gray-500 border-b bg-gray-50">
+          <th class="p-3">Module</th><th class="p-3">Role</th><th class="p-3">Status</th>
+          <th class="p-3">Last Used</th><th class="p-3">Created</th><th class="p-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each keys}}
+        <tr class="border-b">
+          <td class="p-3 font-medium">{{moduleName}}</td>
+          <td class="p-3 capitalize">{{role}}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded text-xs {{statusBadge}}">{{statusText}}</span></td>
+          <td class="p-3 text-gray-500">{{lastUsedText}}</td>
+          <td class="p-3 text-gray-500">{{createdText}}</td>
+          <td class="p-3">
+            {{#if isActive}}
+            <form method="POST" action="/api-keys/{{id}}/revoke" onsubmit="return confirm('Revoke this key? The module will lose API access immediately.')">
+              <button type="submit" class="text-red-600 hover:underline">Revoke</button>
+            </form>
+            {{/if}}
+          </td>
+        </tr>
+        {{else}}
+        <tr><td colspan="6" class="p-6 text-center text-gray-400">No API keys yet.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</main>
+</div>
+{{> footer }}

@@ -1,0 +1,52 @@
+{{> head}}
+<body class="bg-gray-100">
+<div class="flex min-h-screen">
+{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">
+  {{> flash}}
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Categories</h1>
+    {{#if canManage}}
+    <a href="/categories/new" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">+ New Category</a>
+    {{/if}}
+  </div>
+
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-gray-500 border-b bg-gray-50">
+          <th class="p-3">Name</th><th class="p-3">Slug</th><th class="p-3">Description</th>
+          <th class="p-3">Products</th><th class="p-3">Status</th>
+          {{#if canManage}}<th class="p-3">Actions</th>{{/if}}
+        </tr>
+      </thead>
+      <tbody>
+        {{#each categories}}
+        <tr class="border-b hover:bg-gray-50">
+          <td class="p-3 font-medium">
+            {{#if depth}}<span class="text-gray-400 mr-1">&mdash;</span>{{/if}}{{name}}
+          </td>
+          <td class="p-3 text-gray-500">{{slug}}</td>
+          <td class="p-3 text-gray-500">{{description}}</td>
+          <td class="p-3">{{productsCount}}</td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded text-xs {{#if isActive}}bg-green-100 text-green-800{{else}}bg-gray-200 text-gray-600{{/if}}">{{statusText}}</span>
+          </td>
+          {{#if ../canManage}}
+          <td class="p-3 whitespace-nowrap">
+            <a href="/categories/{{id}}/edit" class="text-blue-600 hover:underline mr-3">Edit</a>
+            <form method="POST" action="/categories/{{id}}/delete" class="inline" onsubmit="return confirm('Delete this category?')">
+              <button type="submit" class="text-red-600 hover:underline">Delete</button>
+            </form>
+          </td>
+          {{/if}}
+        </tr>
+        {{else}}
+        <tr><td colspan="6" class="p-6 text-center text-gray-400">No categories yet.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</main>
+</div>
+{{> footer }}

@@ -1,0 +1,61 @@
+{{> head}}
+<body class="bg-gray-100">
+<div class="flex min-h-screen">
+{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">
+  {{> flash}}
+  <h1 class="text-2xl font-bold mb-6">Stock Movements</h1>
+
+  <form method="GET" action="/stock-movements" class="bg-white rounded-lg shadow p-4 mb-4 flex flex-wrap gap-3 items-end">
+    <select name="product_id" class="p-2 border rounded">
+      <option value="">All products</option>
+      {{#each products}}
+      <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+      {{/each}}
+    </select>
+    <select name="type" class="p-2 border rounded">
+      <option value="" {{#if allTypesSelected}}selected{{/if}}>All types</option>
+      {{#each types}}
+      <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+      {{/each}}
+    </select>
+    <div>
+      <label class="block text-xs text-gray-500 mb-1">From</label>
+      <input type="date" name="from" value="{{from}}" class="p-2 border rounded">
+    </div>
+    <div>
+      <label class="block text-xs text-gray-500 mb-1">To</label>
+      <input type="date" name="to" value="{{to}}" class="p-2 border rounded">
+    </div>
+    <button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded">Filter</button>
+  </form>
+
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-gray-500 border-b bg-gray-50">
+          <th class="p-3">Product</th><th class="p-3">Type</th><th class="p-3">Qty</th>
+          <th class="p-3">Reason</th><th class="p-3">Reference</th><th class="p-3">By</th><th class="p-3">Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each movements}}
+        <tr class="border-b hover:bg-gray-50">
+          <td class="p-3"><a href="/products/{{productId}}" class="text-blue-600 hover:underline">{{productName}}</a></td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded text-xs {{typeBadge}}">{{type}}</span></td>
+          <td class="p-3">{{quantityText}}</td>
+          <td class="p-3">{{reason}}</td>
+          <td class="p-3 text-gray-500">{{referenceText}}</td>
+          <td class="p-3">{{userName}}</td>
+          <td class="p-3 text-gray-500">{{dateText}}</td>
+        </tr>
+        {{else}}
+        <tr><td colspan="7" class="p-6 text-center text-gray-400">No movements found.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{> pagination}}
+</main>
+</div>
+{{> footer }}

@@ -1,0 +1,41 @@
+{{> head}}
+<body class="bg-gray-100">
+<div class="flex min-h-screen">
+{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">
+  {{> flash}}
+  <h1 class="text-2xl font-bold mb-6">{{title}}</h1>
+
+  <form method="POST" action="{{action}}" class="bg-white rounded-lg shadow p-6 max-w-xl space-y-4">
+    <div>
+      <label class="block text-sm font-medium mb-1">Name *</label>
+      <input type="text" name="name" value="{{category.name}}" class="w-full p-2 border rounded" required>
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">Slug</label>
+      <input type="text" name="slug" value="{{category.slug}}" class="w-full p-2 border rounded" placeholder="auto-generated from name if empty">
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">Description</label>
+      <textarea name="description" rows="3" class="w-full p-2 border rounded">{{category.description}}</textarea>
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">Parent Category</label>
+      <select name="parent_id" class="w-full p-2 border rounded">
+        <option value="">None (top level)</option>
+        {{#each parents}}
+        <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <label class="flex items-center gap-2 text-sm">
+      <input type="checkbox" name="is_active" {{#if category.isActive}}checked{{/if}}> Active
+    </label>
+    <div class="flex gap-3 pt-2">
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Save</button>
+      <a href="/categories" class="px-4 py-2 border rounded text-gray-600">Cancel</a>
+    </div>
+  </form>
+</main>
+</div>
+{{> footer }}
