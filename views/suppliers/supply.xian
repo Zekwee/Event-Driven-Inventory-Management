@@ -1,0 +1,41 @@
+{{> head}}
+<body class="bg-gray-100">
+<div class="flex min-h-screen">{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">
+  {{> flash}}
+  <h1 class="text-2xl font-bold mb-4">Suppliers from Supply</h1>
+  <p class="mb-4">Live records from the Supply module. Refresh to load the latest data.</p>
+  <div class="flex gap-3 mb-4">
+    <a href="/suppliers?source=supply" class="text-blue-600 hover:underline">Refresh supplier list</a>
+    <a href="/suppliers?source=local" class="text-blue-600 hover:underline">Local supplier records</a>
+  </div>
+  <form method="GET" action="/suppliers" class="bg-white rounded-lg shadow p-4 mb-4 flex gap-3">
+    <input type="hidden" name="source" value="supply">
+    <label for="supply-search">Search suppliers</label>
+    <input id="supply-search" name="search" value="{{search}}" class="flex-1 p-2 border rounded">
+    <button class="bg-gray-800 text-white px-4 py-2 rounded">Search</button>
+  </form>
+  {{#if integrationError}}
+    <p role="alert" class="bg-white p-4 border rounded">{{integrationError}}</p>
+  {{else}}
+    {{#if exportedAt}}<p class="text-sm mb-3">Source export time: {{exportedAt}}</p>{{/if}}
+    <div class="bg-white rounded-lg shadow overflow-auto">
+    <table class="w-full text-sm">
+      <caption class="p-3 text-left">Read-only supplier records managed in Supply</caption>
+      <thead><tr class="text-left border-b bg-gray-50">
+        <th scope="col" class="p-3">Code / Name</th><th scope="col" class="p-3">Contact</th>
+        <th scope="col" class="p-3">Terms / Accreditation</th><th scope="col" class="p-3">Locations</th><th scope="col" class="p-3">Status</th>
+      </tr></thead>
+      <tbody>{{#each suppliers}}
+        <tr class="border-b">
+          <td class="p-3"><a href="/suppliers/{{id}}?source=supply" class="text-blue-600 hover:underline">{{name}}</a><p>{{code}}</p></td>
+          <td class="p-3">{{contactPerson}}<p>{{email}}</p><p>{{phone}}</p></td>
+          <td class="p-3">{{paymentTerms}}<p>{{accreditationStatus}}</p></td>
+          <td class="p-3">{{#each locations}}<p>{{name}}: {{address1}}, {{city}}, {{country}}</p>{{else}}No location provided{{/each}}</td>
+          <td class="p-3">{{status}}</td>
+        </tr>
+      {{else}}<tr><td colspan="5" class="p-6 text-center">{{#if missing}}Supplier not found in Supply.{{else}}No matching suppliers returned by Supply.{{/if}}</td></tr>{{/each}}</tbody>
+    </table></div>
+    {{#if pagination}}{{> pagination}}{{/if}}
+  {{/if}}
+</main></div>{{> footer}}

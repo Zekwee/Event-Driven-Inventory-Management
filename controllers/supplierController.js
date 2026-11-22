@@ -26,8 +26,35 @@
 import { Op, QueryTypes } from "sequelize";
 import { sequelize, Supplier, Product, PurchaseOrder, Category } from "../models/index.js";
 import { paginate, money, formatDate, statusBadge } from "./helpers.js";
+import { fetchSupplySuppliers } from '../services/supplyClient.js';
+
+async function supplySupplierPage(req, res, detail = false) {
+  res.set('Cache-Control', 'no-store');
+  const search = String(req.query.search || '').trim();
+  try {
+    const payload = await fetchSupplySuppliers();
+    const suppliers = payload.data.map(row => ({
+      id: row.id, name: row.name, code: row.code, contactPerson: row.contactPerson,
+      email: row.contactEmail, phone: row.contactPhone, paymentTerms: row.paymentTerms,
+      accreditationStatus: row.accreditationStatus, status: row.active ? 'Active' : 'Inactive',
+      locations: Array.isArray(row.locations) ? row.locations : []
+    })).filter(row => detail ? String(row.id) === req.params.id
+      : [row.name, row.code, row.email, row.contactPerson, ...row.locations.map(l => l.city)]
+        .some(value => String(value || '').toLowerCase().includes(search.toLowerCase())));
+    const pager = paginate(req.query, suppliers.length);
+    res.status(detail && !suppliers.length ? 404 : 200).render('suppliers/supply', {
+      title: 'Supply Suppliers', search, suppliers: suppliers.slice(pager.offset, pager.offset + pager.limit),
+      pagination: detail ? null : pager.view,
+      filterQs: `&source=supply&search=${encodeURIComponent(search)}`,
+      exportedAt: payload.exportedAt, missing: detail && !suppliers.length
+    });
+  } catch (error) {
+    res.status(503).render('suppliers/supply', { title: 'Supply Suppliers', search, integrationError: error.message });
+  }
+}
 
 export const supplierList = async (req, res) => {
+  if (req.query.source !== 'local' && (process.env.SUPPLY_API_BASE_URL || req.query.source === 'supply')) return supplySupplierPage(req, res);
   const search = (req.query.search || "").trim();
   const where = {};
   if (search) {
@@ -78,6 +105,7 @@ export const supplierList = async (req, res) => {
 };
 
 export const supplierShow = async (req, res) => {
+  if (req.query.source === 'supply') return supplySupplierPage(req, res, true);
   const supplier = await Supplier.findByPk(req.params.id);
   if (!supplier) return res.redirect("/suppliers");
 
