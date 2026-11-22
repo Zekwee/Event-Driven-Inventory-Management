@@ -2,7 +2,7 @@ module.exports = {
   apps: [{
     name: 'rekta-inventory',
     cwd: __dirname,
-    script: 'index.js',
+    script: 'server.js',
     instances: 1,
     exec_mode: 'fork',
     autorestart: true,
