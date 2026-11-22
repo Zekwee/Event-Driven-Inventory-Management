@@ -44,6 +44,7 @@ const daysAhead = (d) => new Date(Date.now() + d * 24 * 60 * 60 * 1000);
 const ymd = (d) => d.toISOString().slice(0, 10).replace(/-/g, "");
 
 export const runSeed = async () => {
+  if (process.env.NODE_ENV === 'production') throw new Error('Demo seeding is forbidden in production.');
   const userCount = await User.count();
   if (userCount > 0) {
     console.log("⚠️  Tables are not empty — skipping seed.");

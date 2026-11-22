@@ -35,6 +35,7 @@ import { poList, poShow, newPoPage, editPoPage, createPo, updatePo, deletePo, up
 import { movementList } from "../controllers/stockMovementController.js";
 import { reportsPage } from "../controllers/reportController.js";
 import { apiKeyList, createApiKey, revokeApiKey } from "../controllers/apiKeyController.js";
+import { warehousePage, createWarehouse, stockLevelsPage } from "../controllers/inventoryController.js";
 
 const router = express.Router();
 
@@ -97,6 +98,9 @@ router.post("/purchase-orders/:id/delete", requireAuth, requireRole("admin"), w(
 
 // Stock Movements — all can view
 router.get("/stock-movements", requireAuth, w(movementList));
+router.get("/warehouses", requireAuth, w(warehousePage));
+router.post("/warehouses", ...canWrite, w(createWarehouse));
+router.get("/stock-levels", requireAuth, w(stockLevelsPage));
 
 // Reports — admin/manager only
 router.get("/reports", ...canWrite, w(reportsPage));

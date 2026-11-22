@@ -41,6 +41,7 @@ const keyRows = (keys) => keys.map((k) => ({
 }));
 
 export const apiKeyList = async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   const keys = await ApiKey.findAll({ order: [["createdAt", "DESC"]] });
   res.render("api-keys/index", {
     title: "API Keys",
@@ -50,6 +51,7 @@ export const apiKeyList = async (req, res) => {
 };
 
 export const createApiKey = async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   const moduleName = (req.body.module_name || "").trim();
   const role = ROLES.map((r) => r.value).includes(req.body.role) ? req.body.role : "staff";
   if (!moduleName) {

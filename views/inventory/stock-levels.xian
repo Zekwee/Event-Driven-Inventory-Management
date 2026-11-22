@@ -1,0 +1,11 @@
+{{> head}}
+<body class="bg-gray-100"><div class="flex min-h-screen">{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">{{> flash}}
+  <div class="flex justify-between items-center mb-6"><h1 class="text-2xl font-bold">Stock Levels</h1><a href="/warehouses" class="text-blue-600 hover:underline">Manage Warehouses</a></div>
+  <div class="bg-white rounded-lg shadow overflow-hidden mb-8"><table class="w-full text-sm"><thead><tr class="text-left text-gray-500 border-b bg-gray-50"><th class="p-3">Product</th><th class="p-3">SKU</th><th class="p-3">Warehouse</th><th class="p-3">On-hand</th><th class="p-3">Reserved</th><th class="p-3">Available</th><th class="p-3">Unit</th></tr></thead><tbody>
+  {{#each balances}}<tr class="border-b"><td class="p-3">{{Product.name}}</td><td class="p-3">{{Product.sku}}</td><td class="p-3">{{InventoryWarehouse.name}}</td><td class="p-3">{{onHand}}</td><td class="p-3">{{reserved}}</td><td class="p-3 font-medium">{{available}}</td><td class="p-3">{{Product.unit}}</td></tr>{{else}}<tr><td colspan="7" class="p-6 text-center text-gray-400">No stock balances yet.</td></tr>{{/each}}
+  </tbody></table></div>
+  <h2 class="text-lg font-semibold mb-3">Low Stock</h2><div class="bg-white rounded-lg shadow overflow-hidden"><table class="w-full text-sm"><thead><tr class="text-left text-gray-500 border-b bg-gray-50"><th class="p-3">Product</th><th class="p-3">Warehouse</th><th class="p-3">Available</th><th class="p-3">Suggested Reorder</th></tr></thead><tbody>
+  {{#each lowStock}}<tr class="border-b"><td class="p-3">{{Product.name}}</td><td class="p-3">{{InventoryWarehouse.name}}</td><td class="p-3 text-red-600">{{available}}</td><td class="p-3">{{reorderQuantity}}</td></tr>{{else}}<tr><td colspan="4" class="p-6 text-center text-gray-400">No low-stock items.</td></tr>{{/each}}
+  </tbody></table></div>
+</main></div>{{> footer}}

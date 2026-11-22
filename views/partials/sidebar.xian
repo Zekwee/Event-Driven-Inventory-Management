@@ -11,6 +11,8 @@
     <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/suppliers">Suppliers</a>
     <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/purchase-orders">Purchase Orders</a>
     <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/stock-movements">Stock Movements</a>
+    <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/stock-levels">Stock Levels</a>
+    <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/warehouses">Warehouses</a>
     {{#if canManage}}
     <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/reports">Reports</a>
     {{/if}}

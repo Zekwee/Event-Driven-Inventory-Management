@@ -24,6 +24,7 @@
     */
 
 import express from "express";
+import { forwardAsyncErrors } from '../middleware/asyncRouter.js';
 import { requireApiKey, requireApiRole } from "../middleware/apiAuth.js";
 import {
   listProducts,
@@ -61,6 +62,7 @@ import {
   movementsByProduct,
   stockSummary
 } from "../controllers/api/stockMovementApi.js";
+import inventoryRouter from "./inventoryApi.js";
 
 const router = express.Router();
 
@@ -115,6 +117,9 @@ router.get("/v1/stock-movements", listMovements);
 router.get("/v1/stock-movements/product/:productId", movementsByProduct);
 router.get("/v1/stock-summary", stockSummary);
 
+// Inventory integration contract for the other ERP modules.
+router.use("/inventory", inventoryRouter);
+
 router.use((req, res) => res.status(404).json({ error: "API route not found." }));
 
-export default router;
+export default forwardAsyncErrors(router);

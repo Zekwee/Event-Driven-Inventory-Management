@@ -1,3 +1,16 @@
 node_modules/
 .env
 *.log
+.env.*
+!.env.example
+!.env.production.example
+*.sql
+*.sql.gz
+*.dump
+*.pem
+*.key
+*.p12
+*.pfx
+backups/
+logs/
+.aws/

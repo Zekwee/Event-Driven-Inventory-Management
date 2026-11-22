@@ -1,5 +1,7 @@
 
-import { Sequelize } from "sequelize";
+import 'dotenv/config';
+if (process.env.NODE_ENV === 'production') throw new Error('Destructive migrate is forbidden in production. Use schema:setup.');
+const { Sequelize } = await import('sequelize');
 import { sequelize } from "./models/index.js";
 import inquirer from "inquirer";
 

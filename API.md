@@ -10,8 +10,8 @@ Every request needs an API key, issued per module by an admin on the
 **API Keys** page (`/api-keys`). Send it as either header:
 
 ```
-Authorization: Bearer rbk_<64 hex chars>
-X-API-Key: rbk_<64 hex chars>
+Authorization: Bearer rbk_<48 hex chars>
+X-API-Key: rbk_<48 hex chars>
 ```
 
 Only the SHA-256 hash is stored — a lost key cannot be recovered, revoke and
@@ -29,6 +29,9 @@ Writes on `products`, `categories`, `suppliers` require manager+. Status changes
 and PO edits require manager+; PO delete requires admin.
 
 ## Conventions
+
+For the exact verified full paths, fields, pagination exceptions, and consumer
+smoke checks, see [deployment integration contract](deploy/INTEGRATION.md).
 
 - Success: `{ "data": ... }` — lists include `X-Total-Count`, `X-Page`, `X-Per-Page` headers.
 - Errors: `{ "error": "message" }` with proper HTTP status (400/401/403/404/422/500).
@@ -77,6 +80,27 @@ calling module must say which user the action belongs to.
 | GET | `/v1/stock-movements` | filters: `product_id`, `type`, `from`, `to` (dates) |
 | GET | `/v1/stock-movements/product/:productId` | last 50 for one product |
 | GET | `/v1/stock-summary` | totals: products, stock value, low/out-of-stock counts |
+
+### Inventory integration contract
+These endpoints are intended for the other RektaBuild modules. They use the same
+API-key headers and return `{ source, exportedAt, count, data }`.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/api/inventory/products` | active shared products |
+| GET | `/api/inventory/warehouses` | active inventory warehouses |
+| POST | `/api/inventory/warehouses` | `{ code, name, type, address? }` |
+| GET | `/api/inventory/stock-levels` | filters: `productId`, `warehouseId`; includes on-hand, reserved, available, unit |
+| GET | `/api/inventory/low-stock` | products at or below the configured reorder point |
+| GET | `/api/inventory/movements?productId=&from=&to=` | append-only movement history |
+| POST | `/api/inventory/movements` | posts `{ productId, warehouseId, type, quantity, referenceType, referenceId?, referenceNumber?, remarks?, userId? }`; repeated reference is idempotent |
+
+Movement types are `IN`, `OUT`, `TRANSFER`, `ADJUSTMENT`, and `RETURN`. The
+inventory integration tables are created non-destructively with:
+
+```bash
+npm run migrate:inventory
+```
 
 ## Example
 

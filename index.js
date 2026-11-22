@@ -43,6 +43,9 @@ const __dirname = dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || (process.env.NODE_ENV === 'production' ? '127.0.0.1' : 'localhost');
+app.set('trust proxy', 'loopback');
+app.disable('x-powered-by');
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -50,7 +53,8 @@ app.use(express.static(path.join(process.cwd(), "public")));
 
 // CORS for the JSON API only — web pages are same-origin and need no CORS.
 app.use("/api", cors({
-  origin: (process.env.CORS_ORIGIN || "*").split(","),
+  origin: (process.env.CORS_ORIGIN || '*').split(',').map(s => s.trim()),
+  exposedHeaders: ['X-Total-Count', 'X-Page', 'X-Per-Page'],
   credentials: false
 }));
 
@@ -71,7 +75,7 @@ const sessionStore = new SequelizeStore({
   checkExpirationInterval: 15 * 60 * 1000,
   expiration: 8 * 60 * 60 * 1000
 });
-await sessionStore.sync();
+if (process.env.NODE_ENV !== 'production') await sessionStore.sync();
 
 app.use(session({
   store: sessionStore,
@@ -140,6 +144,13 @@ fs.readdir(partialsDir, (err, files) => {
 
 app.use("/api", apiRouter);
 app.use("/", router);
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  console.error('Request failed:', err.name || 'Error');
+  const status = err.type === 'entity.parse.failed' ? 400 : 500;
+  if (req.path.startsWith('/api/')) return res.status(status).json({ error: status === 400 ? 'Invalid JSON body.' : 'Internal server error.' });
+  res.status(status).send('Request failed.');
+});
 
 export default app;
 
@@ -147,7 +158,7 @@ export default app;
 // Exported so the Electron main process can control startup itself.
 export const startServer = (port = PORT) => {
   return new Promise((resolve, reject) => {
-    const server = app.listen(port, () => {
+    const server = app.listen(port, HOST, () => {
       console.log(`🔥 XianFire running at http://localhost:${port}`);
       resolve(server);
     });

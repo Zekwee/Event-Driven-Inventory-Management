@@ -1,0 +1,17 @@
+{{> head}}
+<body class="bg-gray-100"><div class="flex min-h-screen">{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">{{> flash}}
+  <div class="flex justify-between items-center mb-6"><h1 class="text-2xl font-bold">Warehouses</h1></div>
+  {{#if canManage}}
+  <form method="POST" action="/warehouses" class="bg-white rounded-lg shadow p-4 mb-6 grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+    <label class="text-sm">Code<input required name="code" class="block w-full p-2 border rounded mt-1"></label>
+    <label class="text-sm">Name<input required name="name" class="block w-full p-2 border rounded mt-1"></label>
+    <label class="text-sm">Type<select name="type" class="block w-full p-2 border rounded mt-1"><option value="main">Main</option><option value="site">Site</option><option value="transit">Transit</option></select></label>
+    <label class="text-sm">Address<input name="address" class="block w-full p-2 border rounded mt-1"></label>
+    <button class="bg-blue-600 text-white px-4 py-2 rounded">Add Warehouse</button>
+  </form>
+  {{/if}}
+  <div class="bg-white rounded-lg shadow overflow-hidden"><table class="w-full text-sm"><thead><tr class="text-left text-gray-500 border-b bg-gray-50"><th class="p-3">Code</th><th class="p-3">Name</th><th class="p-3">Type</th><th class="p-3">Address</th><th class="p-3">Status</th></tr></thead><tbody>
+  {{#each warehouses}}<tr class="border-b"><td class="p-3 font-medium">{{code}}</td><td class="p-3">{{name}}</td><td class="p-3 capitalize">{{type}}</td><td class="p-3">{{address}}</td><td class="p-3">{{#if active}}Active{{else}}Inactive{{/if}}</td></tr>{{else}}<tr><td colspan="5" class="p-6 text-center text-gray-400">No warehouses yet.</td></tr>{{/each}}
+  </tbody></table></div>
+</main></div>{{> footer}}

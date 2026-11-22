@@ -25,6 +25,8 @@
     */
     
 import { Sequelize } from "sequelize";
+import 'dotenv/config';
+import '../config/production.js';
 
 export const sequelize = new Sequelize(
   process.env.DB_NAME || "Rekta",

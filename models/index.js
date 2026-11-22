@@ -32,6 +32,7 @@ import { PurchaseOrder } from "./purchaseOrderModel.js";
 import { PurchaseOrderItem } from "./purchaseOrderItemModel.js";
 import { StockMovement } from "./stockMovementModel.js";
 import { ApiKey } from "./apiKeyModel.js";
+import { Warehouse, StockBalance, InventoryMovement, ReorderRule } from "./inventoryModel.js";
 
 Category.belongsTo(Category, { as: "parent", foreignKey: "parentId", onDelete: "SET NULL" });
 Category.hasMany(Category, { as: "children", foreignKey: "parentId" });
@@ -55,6 +56,16 @@ PurchaseOrderItem.belongsTo(Product, { foreignKey: { name: "productId", allowNul
 StockMovement.belongsTo(Product, { foreignKey: { name: "productId", allowNull: false }, onDelete: "RESTRICT" });
 StockMovement.belongsTo(User, { foreignKey: { name: "userId", allowNull: true }, onDelete: "SET NULL" });
 
+StockBalance.belongsTo(Product, { foreignKey: "productId" });
+StockBalance.belongsTo(Warehouse, { foreignKey: "warehouseId" });
+Warehouse.hasMany(StockBalance, { foreignKey: "warehouseId" });
+Product.hasMany(StockBalance, { foreignKey: "productId" });
+InventoryMovement.belongsTo(Product, { foreignKey: "productId" });
+InventoryMovement.belongsTo(Warehouse, { foreignKey: "warehouseId" });
+Product.hasMany(InventoryMovement, { foreignKey: "productId" });
+Warehouse.hasMany(InventoryMovement, { foreignKey: "warehouseId" });
+ReorderRule.belongsTo(Product, { foreignKey: "productId" });
+
 export {
   sequelize,
   User,
@@ -65,4 +76,5 @@ export {
   PurchaseOrderItem,
   StockMovement,
   ApiKey
+  ,Warehouse, StockBalance, InventoryMovement, ReorderRule
 };
