@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "./db.js";
+import { transactionIdAttribute } from './transactionReference.js';
 
 export const Warehouse = sequelize.define("InventoryWarehouse", {
   code: { type: DataTypes.STRING(50), allowNull: false, unique: true },
@@ -17,6 +18,7 @@ export const StockBalance = sequelize.define("InventoryStockBalance", {
 }, { tableName: "inventory_stock_balances", indexes: [{ unique: true, fields: ["product_id", "warehouse_id"] }] });
 
 export const InventoryMovement = sequelize.define("InventoryMovement", {
+  transactionId: transactionIdAttribute('WHM'),
   productId: { type: DataTypes.INTEGER, allowNull: false },
   warehouseId: { type: DataTypes.INTEGER, allowNull: false },
   type: { type: DataTypes.ENUM("IN", "OUT", "TRANSFER", "ADJUSTMENT", "RETURN"), allowNull: false },

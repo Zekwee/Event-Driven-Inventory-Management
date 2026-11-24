@@ -34,13 +34,14 @@
     <table class="w-full text-sm">
       <thead>
         <tr class="text-left text-gray-500 border-b bg-gray-50">
-          <th class="p-3">Product</th><th class="p-3">Type</th><th class="p-3">Qty</th>
+          <th class="p-3">Transaction ID</th><th class="p-3">Product</th><th class="p-3">Type</th><th class="p-3">Qty</th>
           <th class="p-3">Reason</th><th class="p-3">Reference</th><th class="p-3">By</th><th class="p-3">Date</th>
         </tr>
       </thead>
       <tbody>
         {{#each movements}}
         <tr class="border-b hover:bg-gray-50">
+          <td class="p-3">{{transactionId}}{{#if parentTransactionId}}<p class="text-xs text-gray-500">Order: {{parentTransactionId}}</p>{{/if}}</td>
           <td class="p-3"><a href="/products/{{productId}}" class="text-blue-600 hover:underline">{{productName}}</a></td>
           <td class="p-3"><span class="px-2 py-0.5 rounded text-xs {{typeBadge}}">{{type}}</span></td>
           <td class="p-3">{{quantityText}}</td>
@@ -50,7 +51,7 @@
           <td class="p-3 text-gray-500">{{dateText}}</td>
         </tr>
         {{else}}
-        <tr><td colspan="7" class="p-6 text-center text-gray-400">No movements found.</td></tr>
+        <tr><td colspan="8" class="p-6 text-center text-gray-400">No movements found.</td></tr>
         {{/each}}
       </tbody>
     </table>

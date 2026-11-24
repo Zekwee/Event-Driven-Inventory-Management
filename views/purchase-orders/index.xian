@@ -37,7 +37,7 @@
       <tbody>
         {{#each orders}}
         <tr class="border-b hover:bg-gray-50">
-          <td class="p-3"><a href="/purchase-orders/{{id}}" class="text-blue-600 hover:underline font-medium">{{orderNumber}}</a></td>
+          <td class="p-3"><a href="/purchase-orders/{{id}}" class="text-blue-600 hover:underline font-medium">{{orderNumber}}</a><p class="text-xs text-gray-500">{{transactionId}}</p></td>
           <td class="p-3">{{supplierName}}</td>
           <td class="p-3">{{itemsCount}}</td>
           <td class="p-3">{{totalText}}</td>

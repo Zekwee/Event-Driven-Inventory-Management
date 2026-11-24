@@ -25,8 +25,14 @@
 
 import { DataTypes } from "sequelize";
 import { sequelize } from "./db.js";
+import { transactionIdAttribute, transactionReference } from './transactionReference.js';
 
 export const StockMovement = sequelize.define("StockMovement", {
+  transactionId: transactionIdAttribute('STK'),
+  parentTransactionId: {
+    type: DataTypes.VIRTUAL(DataTypes.STRING, ['referenceType', 'referenceId']),
+    get() { return this.referenceType === 'purchase_order' && this.referenceId ? transactionReference('PO', this.referenceId) : null; }
+  },
   productId: { type: DataTypes.INTEGER, allowNull: false },
   userId: { type: DataTypes.INTEGER, allowNull: true },
   type: {

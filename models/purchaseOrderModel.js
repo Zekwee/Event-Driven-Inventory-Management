@@ -25,8 +25,10 @@
 
 import { DataTypes } from "sequelize";
 import { sequelize } from "./db.js";
+import { transactionIdAttribute } from './transactionReference.js';
 
 export const PurchaseOrder = sequelize.define("PurchaseOrder", {
+  transactionId: transactionIdAttribute('PO'),
   orderNumber: { type: DataTypes.STRING, allowNull: false, unique: true },
   supplierId: { type: DataTypes.INTEGER, allowNull: false },
   userId: { type: DataTypes.INTEGER, allowNull: false },

@@ -17,6 +17,7 @@
   </div>
 
   <div class="bg-white rounded-lg shadow p-6 mb-6">
+    <p class="mb-4">Transaction ID: <strong>{{order.transactionId}}</strong></p>
     <div class="grid md:grid-cols-4 gap-4 text-sm">
       <div><p class="text-gray-500">Supplier</p><p class="font-medium">{{order.supplierName}}</p></div>
       <div><p class="text-gray-500">Created By</p><p class="font-medium">{{order.userName}}</p></div>

@@ -34,7 +34,7 @@ export const adjustStock = async ({ productId, type, quantity, reason, notes, us
 
   const change = type === "out" ? -quantity : quantity;
   return sequelize.transaction(async (t) => {
-    await StockMovement.create({
+    const movement = await StockMovement.create({
       productId,
       userId,
       type,
@@ -44,6 +44,9 @@ export const adjustStock = async ({ productId, type, quantity, reason, notes, us
       notes: notes || null
     }, { transaction: t });
     await product.increment("quantity", { by: change, transaction: t });
-    return product.reload({ transaction: t });
+    await product.reload({ transaction: t });
+    // Preserve the product response while returning the committed movement reference.
+    product.setDataValue('transactionId', movement.transactionId);
+    return product;
   });
 };

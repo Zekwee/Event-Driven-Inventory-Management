@@ -30,6 +30,10 @@ and PO edits require manager+; PO delete requires admin.
 
 ## Conventions
 
+Stock movements and purchase orders now include a stable, read-only
+`transactionId`. PO receiving movements also include `parentTransactionId`.
+See [transaction references](deploy/TRANSACTION-IDS.md) for formats and semantics.
+
 For the exact verified full paths, fields, pagination exceptions, and consumer
 smoke checks, see [deployment integration contract](deploy/INTEGRATION.md).
 

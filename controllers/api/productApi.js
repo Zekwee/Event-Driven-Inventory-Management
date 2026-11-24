@@ -96,6 +96,8 @@ const getProduct = async (req, res) => {
   const plain = toPlain(product);
   plain.stock_movements = toPlainList(movements).map((m) => ({
     id: m.id,
+    transactionId: m.transactionId,
+    parentTransactionId: m.parentTransactionId,
     type: m.type,
     quantity: m.quantity,
     reason: m.reason,

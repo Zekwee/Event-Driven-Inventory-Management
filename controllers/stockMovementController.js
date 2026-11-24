@@ -74,6 +74,8 @@ export const movementList = async (req, res) => {
     to: to || "",
     movements: movements.map((m) => ({
       id: m.id,
+      transactionId: m.transactionId,
+      parentTransactionId: m.parentTransactionId,
       productName: m.Product ? m.Product.name : "(deleted)",
       productId: m.productId,
       userName: m.User ? m.User.name : "(unknown)",

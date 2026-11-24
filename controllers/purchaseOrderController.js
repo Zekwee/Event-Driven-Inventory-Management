@@ -60,6 +60,7 @@ const nextActions = (status) => {
 
 const orderRow = (o) => ({
   id: o.id,
+  transactionId: o.transactionId,
   orderNumber: o.orderNumber,
   supplierName: o.Supplier ? o.Supplier.name : "(deleted)",
   userName: o.User ? o.User.name : "(unknown)",
@@ -160,6 +161,7 @@ export const poShow = async (req, res) => {
     title: order.orderNumber,
     order: {
       id: order.id,
+      transactionId: order.transactionId,
       orderNumber: order.orderNumber,
       supplierName: order.Supplier ? order.Supplier.name : "(deleted)",
       userName: order.User ? order.User.name : "(unknown)",
