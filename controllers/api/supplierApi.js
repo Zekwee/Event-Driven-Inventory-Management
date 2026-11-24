@@ -26,8 +26,13 @@
 import { Op, QueryTypes } from "sequelize";
 import { sequelize, Supplier, Product, PurchaseOrder } from "../../models/index.js";
 import { ok, fail, notFound, toPlain, toPlainList } from "./apiHelpers.js";
+import { syncSupplySuppliers } from '../../services/supplySupplierMirror.js';
 
 const listSuppliers = async (req, res) => {
+  if (process.env.SUPPLY_API_BASE_URL) {
+    try { await syncSupplySuppliers(); }
+    catch { return fail(res, 'Supply suppliers are temporarily unavailable.', 503); }
+  }
   const { search } = req.query;
   const where = {};
   if (search) {
@@ -56,6 +61,10 @@ const listSuppliers = async (req, res) => {
 };
 
 const getSupplier = async (req, res) => {
+  if (process.env.SUPPLY_API_BASE_URL && Number(req.params.id) < 0) {
+    try { await syncSupplySuppliers(); }
+    catch { return fail(res, 'Supply suppliers are temporarily unavailable.', 503); }
+  }
   const supplier = await Supplier.findByPk(req.params.id);
   if (!supplier) return notFound(res, "Supplier");
   const products = await Product.findAll({
@@ -100,6 +109,7 @@ const createSupplier = async (req, res) => {
 const updateSupplier = async (req, res) => {
   const supplier = await Supplier.findByPk(req.params.id);
   if (!supplier) return notFound(res, "Supplier");
+  if (supplier.id < 0) return fail(res, 'Supply manages this supplier.', 403);
   const { fields, error } = validateSupplierInput(req.body);
   if (error) return fail(res, error, 422);
   await supplier.update(fields);
@@ -109,6 +119,7 @@ const updateSupplier = async (req, res) => {
 const deleteSupplier = async (req, res) => {
   const supplier = await Supplier.findByPk(req.params.id);
   if (!supplier) return notFound(res, "Supplier");
+  if (supplier.id < 0) return fail(res, 'Supply manages this supplier.', 403);
   const productCount = await Product.count({ where: { supplierId: supplier.id } });
   if (productCount > 0)
     return fail(res, "Cannot delete a supplier that still has products.", 422);

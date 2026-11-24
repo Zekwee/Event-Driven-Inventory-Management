@@ -23,7 +23,7 @@
     SOFTWARE.
     */
 
-import { QueryTypes } from "sequelize";
+import { Op, QueryTypes } from "sequelize";
 import {
   sequelize,
   User,
@@ -34,11 +34,20 @@ import {
   StockMovement
 } from "../models/index.js";
 import { statusBadge, typeBadge } from "./helpers.js";
+import { syncSupplySuppliers } from '../services/supplySupplierMirror.js';
 
 export const dashboardPage = async (req, res) => {
+  let supplyError = null;
+  let supplyCount = null;
+  if (process.env.SUPPLY_API_BASE_URL) {
+    try { supplyCount = (await syncSupplySuppliers()).length; }
+    catch { supplyError = 'Supply data is temporarily unavailable; showing last synced suppliers.'; }
+  }
   const totalProducts = await Product.count();
   const totalCategories = await Category.count();
-  const totalSuppliers = await Supplier.count();
+  const totalSuppliers = supplyCount === null
+    ? await Supplier.count()
+    : supplyCount + await Supplier.count({ where: { id: { [Op.gt]: 0 } } });
 
   const [{ value: stockValue }] = await sequelize.query(
     `SELECT COALESCE(SUM(quantity * cost_price), 0) AS value
@@ -81,6 +90,7 @@ export const dashboardPage = async (req, res) => {
     totalProducts,
     totalCategories,
     totalSuppliers,
+    supplyError,
     totalStockValue: Number(stockValue).toFixed(2),
     lowStockCount: Number(lowStockCount),
     outOfStockCount,

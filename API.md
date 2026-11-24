@@ -34,6 +34,12 @@ Stock movements and purchase orders now include a stable, read-only
 `transactionId`. PO receiving movements also include `parentTransactionId`.
 See [transaction references](deploy/TRANSACTION-IDS.md) for formats and semantics.
 
+When Supply integration is configured, `GET /api/v1/suppliers` includes
+Supply-managed suppliers mirrored with negative Inventory IDs (Supply ID 1 is
+Inventory supplier ID -1). Use the Inventory ID in `supplier_id` for Inventory
+products and purchase orders. Supply remains the source of supplier details;
+see [Supply connection](deploy/SUPPLY-CONNECTION.md).
+
 For the exact verified full paths, fields, pagination exceptions, and consumer
 smoke checks, see [deployment integration contract](deploy/INTEGRATION.md).
 

@@ -44,10 +44,12 @@
           </td>
           {{#if ../canManage}}
           <td class="p-3 whitespace-nowrap">
+            {{#unless isSupply}}
             <a href="/suppliers/{{id}}/edit" class="text-blue-600 hover:underline mr-3">Edit</a>
             <form method="POST" action="/suppliers/{{id}}/delete" class="inline" onsubmit="return confirm('Delete this supplier?')">
               <button type="submit" class="text-red-600 hover:underline">Delete</button>
             </form>
+            {{else}}Managed in Supply{{/unless}}
           </td>
           {{/if}}
         </tr>

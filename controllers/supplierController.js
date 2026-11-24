@@ -89,6 +89,7 @@ export const supplierList = async (req, res) => {
     search,
     suppliers: suppliers.map((s) => ({
       id: s.id,
+      isSupply: s.id < 0,
       name: s.name,
       email: s.email || "-",
       phone: s.phone || "-",
@@ -108,6 +109,7 @@ export const supplierShow = async (req, res) => {
   if (req.query.source === 'supply') return supplySupplierPage(req, res, true);
   const supplier = await Supplier.findByPk(req.params.id);
   if (!supplier) return res.redirect("/suppliers");
+  if (supplier.id < 0) return res.redirect(`/suppliers/${-supplier.id}?source=supply`);
 
   const products = await Product.findAll({
     where: { supplierId: supplier.id },
@@ -158,6 +160,7 @@ export const newSupplierPage = (req, res) => {
 export const editSupplierPage = async (req, res) => {
   const supplier = await Supplier.findByPk(req.params.id);
   if (!supplier) return res.redirect("/suppliers");
+  if (supplier.id < 0) return res.redirect(`/suppliers/${-supplier.id}?source=supply`);
   res.render("suppliers/form", {
     title: "Edit Supplier",
     action: `/suppliers/${supplier.id}`,
@@ -190,6 +193,7 @@ export const createSupplier = async (req, res) => {
 export const updateSupplier = async (req, res) => {
   const supplier = await Supplier.findByPk(req.params.id);
   if (!supplier) return res.redirect("/suppliers");
+  if (supplier.id < 0) return res.status(403).send('Supply manages this supplier.');
   const fields = supplierFields(req.body);
   if (!fields.name) {
     req.flash("error_msg", "Supplier name is required.");
@@ -203,6 +207,7 @@ export const updateSupplier = async (req, res) => {
 export const deleteSupplier = async (req, res) => {
   const supplier = await Supplier.findByPk(req.params.id);
   if (!supplier) return res.redirect("/suppliers");
+  if (supplier.id < 0) return res.status(403).send('Supply manages this supplier.');
   const productCount = await Product.count({ where: { supplierId: supplier.id } });
   if (productCount > 0) {
     req.flash("error_msg", "Cannot delete a supplier that still has products.");

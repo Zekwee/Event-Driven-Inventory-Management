@@ -33,6 +33,7 @@ import {
   User
 } from "../models/index.js";
 import { adjustStock as applyStockAdjustment } from "../services/stockService.js";
+import { syncSupplySuppliers } from '../services/supplySupplierMirror.js';
 import { paginate, money, formatDateTime, stockBadge, typeBadge } from "./helpers.js";
 
 const lowStockWhere = () => ({
@@ -69,6 +70,9 @@ const filterQueryString = (query) => {
 };
 
 export const productList = async (req, res) => {
+  if (process.env.SUPPLY_API_BASE_URL) {
+    try { await syncSupplySuppliers(); } catch { /* Existing local rows remain usable. */ }
+  }
   const { search, category_id, supplier_id, stock_status } = req.query;
   const where = {};
   if (category_id) where.categoryId = category_id;
@@ -228,11 +232,17 @@ const validateProduct = async (fields, excludeId) => {
 };
 
 const formOptions = async (categoryId, supplierId) => {
+  let supplyError = null;
+  if (process.env.SUPPLY_API_BASE_URL) {
+    try { await syncSupplySuppliers(); }
+    catch { supplyError = 'Supply is unavailable; showing last synced suppliers.'; }
+  }
   const [categories, suppliers] = await Promise.all([
     Category.findAll({ order: [["name", "ASC"]] }),
     Supplier.findAll({ where: { isActive: true }, order: [["name", "ASC"]] })
   ]);
   return {
+    supplyError,
     categories: categories.map((c) => ({
       id: c.id, name: c.name, selected: c.id === categoryId
     })),

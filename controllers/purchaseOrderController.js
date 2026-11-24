@@ -39,6 +39,7 @@ import {
   ORDER_STATUSES
 } from "../services/purchaseOrderService.js";
 import { paginate, money, formatDate, statusBadge } from "./helpers.js";
+import { syncSupplySuppliers } from '../services/supplySupplierMirror.js';
 
 const nextActions = (status) => {
   const actions = {
@@ -105,6 +106,9 @@ const validateOrder = async (body) => {
 };
 
 export const poList = async (req, res) => {
+  if (process.env.SUPPLY_API_BASE_URL) {
+    try { await syncSupplySuppliers(); } catch { /* Existing local orders remain readable. */ }
+  }
   const { status, supplier_id } = req.query;
   const where = {};
   if (status && ORDER_STATUSES.includes(status)) where.status = status;
@@ -190,11 +194,17 @@ export const poShow = async (req, res) => {
 };
 
 const formData = async (order) => {
+  let supplyError = null;
+  if (process.env.SUPPLY_API_BASE_URL) {
+    try { await syncSupplySuppliers(); }
+    catch { supplyError = 'Supply is unavailable; showing last synced suppliers.'; }
+  }
   const [suppliers, products] = await Promise.all([
     Supplier.findAll({ where: { isActive: true }, order: [["name", "ASC"]] }),
     Product.findAll({ where: { isActive: true }, order: [["name", "ASC"]] })
   ]);
   return {
+    supplyError,
     suppliers: suppliers.map((s) => ({
       id: s.id, name: s.name, selected: order && s.id === order.supplierId
     })),
