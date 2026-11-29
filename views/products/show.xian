@@ -7,16 +7,19 @@
   <div class="flex justify-between items-center mb-6">
     <h1 class="text-2xl font-bold">{{product.name}}</h1>
     <div class="flex gap-3">
-      {{#if canManage}}
+      {{#if product.isArchived}}
+      <span class="px-4 py-2 rounded bg-gray-200 text-gray-700">Archived</span>
+      {{#if canManage}}<form method="POST" action="/products/{{product.id}}/restore"><button class="bg-blue-600 text-white px-4 py-2 rounded">Restore</button></form>{{/if}}
+      {{else}}{{#if canManage}}
       <a href="/products/{{product.id}}/edit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Edit</a>
-      {{/if}}
+      {{/if}}{{/if}}
       <a href="/products" class="px-4 py-2 border rounded text-gray-600 bg-white">Back</a>
     </div>
   </div>
 
   <div class="bg-white rounded-lg shadow p-6 mb-6">
     <div class="flex items-center gap-3 mb-4">
-      <span class="px-2 py-0.5 rounded text-xs {{product.stockClass}}">{{product.stockText}}</span>
+      {{#unless product.isArchived}}<span class="px-2 py-0.5 rounded text-xs {{product.stockClass}}">{{product.stockText}}</span>{{/unless}}
       <span class="px-2 py-0.5 rounded text-xs {{#if product.isActive}}bg-green-100 text-green-800{{else}}bg-gray-200 text-gray-600{{/if}}">{{product.statusText}}</span>
       <span class="text-gray-500 text-sm">{{product.sku}} &middot; {{product.barcode}}</span>
     </div>
@@ -34,7 +37,7 @@
   </div>
 
   <div class="grid lg:grid-cols-3 gap-6">
-    {{#if canManage}}
+    {{#unless product.isArchived}}{{#if canManage}}
     <div class="bg-white rounded-lg shadow p-4 h-fit">
       <h2 class="font-semibold mb-3">Adjust Stock</h2>
       <form method="POST" action="/products/{{product.id}}/adjust-stock" class="space-y-3">
@@ -62,7 +65,7 @@
         <button type="submit" class="w-full bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Apply Adjustment</button>
       </form>
     </div>
-    {{/if}}
+    {{/if}}{{/unless}}
 
     <div class="bg-white rounded-lg shadow p-4 {{#if canManage}}lg:col-span-2{{else}}lg:col-span-3{{/if}}">
       <div class="flex justify-between items-center mb-3">

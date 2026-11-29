@@ -172,7 +172,30 @@ const deleteProduct = async (req, res) => {
   const product = await Product.findByPk(req.params.id);
   if (!product) return notFound(res, "Product");
   await product.destroy();
-  ok(res, { message: "Product deleted." });
+  ok(res, { message: "Product archived." });
+};
+
+const listArchivedProducts = async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const perPage = Math.min(100, Math.max(1, parseInt(req.query.per_page) || 20));
+  const { count, rows } = await Product.findAndCountAll({
+    where: { deletedAt: { [Op.ne]: null } },
+    paranoid: false,
+    order: [["deletedAt", "DESC"]],
+    limit: perPage,
+    offset: (page - 1) * perPage
+  });
+  res.setHeader("X-Total-Count", count);
+  res.setHeader("X-Page", page);
+  res.setHeader("X-Per-Page", perPage);
+  ok(res, toPlainList(rows));
+};
+
+const restoreProduct = async (req, res) => {
+  const product = await Product.findByPk(req.params.id, { paranoid: false });
+  if (!product || !product.deletedAt) return notFound(res, "Archived product");
+  await product.restore();
+  ok(res, toPlain(product));
 };
 
 const adjustStock = async (req, res) => {
@@ -209,5 +232,7 @@ export {
   createProduct,
   updateProduct,
   deleteProduct,
+  listArchivedProducts,
+  restoreProduct,
   adjustStock
 };

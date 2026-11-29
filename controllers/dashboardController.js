@@ -64,7 +64,7 @@ export const dashboardPage = async (req, res) => {
   const outOfStockCount = await Product.count({ where: { quantity: 0 } });
 
   const recentMovements = await StockMovement.findAll({
-    include: [Product, User],
+    include: [{ model: Product, paranoid: false }, User],
     order: [["createdAt", "DESC"]],
     limit: 10
   });

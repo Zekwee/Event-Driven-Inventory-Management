@@ -62,6 +62,8 @@ smoke checks, see [deployment integration contract](deploy/INTEGRATION.md).
 | POST | `/v1/products` | manager+ — body: name, sku, category_id, unit_price, cost_price, optional fields |
 | PUT/PATCH | `/v1/products/:id` | manager+ |
 | DELETE | `/v1/products/:id` | manager+ (soft delete) |
+| GET | `/v1/products/archived` | manager+; archived rows, paginated; excluded from normal product/POS lists |
+| POST | `/v1/products/:id/restore` | manager+; restore archived product and its original ID/SKU |
 | POST | `/v1/products/:id/adjust-stock` | manager+ — `{ type: in\|out\|adjustment\|return, quantity, reason?, notes?, user_id? }` |
 
 ### Categories

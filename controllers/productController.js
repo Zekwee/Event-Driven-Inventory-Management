@@ -57,13 +57,14 @@ const productRow = (p) => {
     stockValueText: money(Number(p.quantity) * Number(p.costPrice)),
     stockText: badge.text,
     stockClass: badge.class,
-    isActive: p.isActive
+    isActive: p.isActive,
+    isArchived: Boolean(p.deletedAt)
   };
 };
 
 const filterQueryString = (query) => {
   const params = new URLSearchParams();
-  for (const key of ["search", "category_id", "supplier_id", "stock_status"]) {
+  for (const key of ["search", "category_id", "supplier_id", "stock_status", "view"]) {
     if (query[key]) params.set(key, query[key]);
   }
   const str = params.toString();
@@ -75,7 +76,8 @@ export const productList = async (req, res) => {
     try { await syncSupplySuppliers(); } catch { /* Existing local rows remain usable. */ }
   }
   const { search, category_id, supplier_id, stock_status } = req.query;
-  const where = {};
+  const isArchived = req.query.view === "archived";
+  const where = isArchived ? { deletedAt: { [Op.ne]: null } } : {};
   if (category_id) where.categoryId = category_id;
   if (supplier_id) where.supplierId = supplier_id;
   if (stock_status === "low") {
@@ -96,10 +98,11 @@ export const productList = async (req, res) => {
     ];
   }
 
-  const count = await Product.count({ where });
+  const count = await Product.count({ where, paranoid: !isArchived });
   const pager = paginate(req.query, count);
   const products = await Product.findAll({
     where,
+    paranoid: !isArchived,
     include: [Category, Supplier],
     order: [["name", "ASC"]],
     limit: pager.limit,
@@ -113,6 +116,7 @@ export const productList = async (req, res) => {
 
   res.render("products/index", {
     title: "Products",
+    isArchived,
     search: search || "",
     categories: categories.map((c) => ({
       id: c.id, name: c.name, selected: String(c.id) === String(category_id)
@@ -146,6 +150,7 @@ export const lowStockPage = async (req, res) => {
 
 export const productShow = async (req, res) => {
   const product = await Product.findByPk(req.params.id, {
+    paranoid: false,
     include: [Category, Supplier]
   });
   if (!product) return res.redirect("/products");
@@ -179,6 +184,7 @@ export const productShow = async (req, res) => {
       stockText: badge.text,
       stockClass: badge.class,
       isActive: product.isActive,
+      isArchived: Boolean(product.deletedAt),
       statusText: product.isActive ? "Active" : "Inactive"
     },
     movements: movements.map((m) => ({
@@ -305,8 +311,16 @@ export const deleteProduct = async (req, res) => {
   const product = await Product.findByPk(req.params.id);
   if (!product) return res.redirect("/products");
   await product.destroy();
-  req.flash("success_msg", "Product deleted.");
+  req.flash("success_msg", "Product archived. Its history is preserved.");
   res.redirect("/products");
+};
+
+export const restoreProduct = async (req, res) => {
+  const product = await Product.findByPk(req.params.id, { paranoid: false });
+  if (!product || !product.deletedAt) return res.redirect("/products?view=archived");
+  await product.restore();
+  req.flash("success_msg", "Product restored.");
+  res.redirect("/products?view=archived");
 };
 
 export const adjustStock = async (req, res) => {

@@ -30,7 +30,7 @@ import { loginPage, registerPage, forgotPasswordPage, loginUser, registerUser, l
 import { dashboardPage } from "../controllers/dashboardController.js";
 import { categoryList, newCategoryPage, editCategoryPage, createCategory, updateCategory, deleteCategory } from "../controllers/categoryController.js";
 import { supplierList, supplierShow, newSupplierPage, editSupplierPage, createSupplier, updateSupplier, deleteSupplier } from "../controllers/supplierController.js";
-import { productList, lowStockPage, productShow, newProductPage, editProductPage, createProduct, updateProduct, deleteProduct, adjustStock } from "../controllers/productController.js";
+import { productList, lowStockPage, productShow, newProductPage, editProductPage, createProduct, updateProduct, deleteProduct, restoreProduct, adjustStock } from "../controllers/productController.js";
 import { poList, poShow, newPoPage, editPoPage, createPo, updatePo, deletePo, updatePoStatus } from "../controllers/purchaseOrderController.js";
 import { movementList } from "../controllers/stockMovementController.js";
 import { reportsPage } from "../controllers/reportController.js";
@@ -89,6 +89,7 @@ router.get("/products/:id", requireAuth, w(productShow));
 router.get("/products/:id/edit", ...canWrite, w(editProductPage));
 router.post("/products/:id", ...canWrite, w(updateProduct));
 router.post("/products/:id/delete", ...canWrite, w(deleteProduct));
+router.post("/products/:id/restore", ...canWrite, w(restoreProduct));
 router.post("/products/:id/adjust-stock", ...canWrite, w(adjustStock));
 
 // Purchase Orders — all can read/create, admin/manager edit + change status, admin deletes drafts

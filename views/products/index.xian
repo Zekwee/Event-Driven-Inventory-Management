@@ -10,8 +10,13 @@
     <a href="/products/new" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">+ New Product</a>
     {{/if}}
   </div>
+  <div class="mb-4 flex gap-4 text-sm">
+    <a href="/products" class="{{#unless isArchived}}font-semibold text-blue-700{{else}}text-blue-600{{/unless}}">Active products</a>
+    <a href="/products?view=archived" class="{{#if isArchived}}font-semibold text-blue-700{{else}}text-blue-600{{/if}}">Archived products</a>
+  </div>
 
   <form method="GET" action="/products" class="bg-white rounded-lg shadow p-4 mb-4 flex flex-wrap gap-3">
+    {{#if isArchived}}<input type="hidden" name="view" value="archived">{{/if}}
     <input type="text" name="search" value="{{search}}" placeholder="Search name, SKU, barcode" class="flex-1 min-w-[180px] p-2 border rounded">
     <select name="category_id" class="p-2 border rounded">
       <option value="">All categories</option>
@@ -57,13 +62,17 @@
           <td class="p-3 text-gray-500">{{minStockLevel}}</td>
           <td class="p-3">{{unitPriceText}}</td>
           <td class="p-3">{{stockValueText}}</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded text-xs {{stockClass}}">{{stockText}}</span></td>
+          <td class="p-3">{{#if isArchived}}<span class="px-2 py-0.5 rounded text-xs bg-gray-200 text-gray-700">Archived</span>{{else}}<span class="px-2 py-0.5 rounded text-xs {{stockClass}}">{{stockText}}</span>{{/if}}</td>
           {{#if ../canManage}}
           <td class="p-3 whitespace-nowrap">
-            <a href="/products/{{id}}/edit" class="text-blue-600 hover:underline mr-3">Edit</a>
-            <form method="POST" action="/products/{{id}}/delete" class="inline" onsubmit="return confirm('Delete this product?')">
-              <button type="submit" class="text-red-600 hover:underline">Delete</button>
-            </form>
+            {{#if isArchived}}
+              <form method="POST" action="/products/{{id}}/restore" class="inline"><button type="submit" class="text-blue-600 hover:underline">Restore</button></form>
+            {{else}}
+              <a href="/products/{{id}}/edit" class="text-blue-600 hover:underline mr-3">Edit</a>
+              <form method="POST" action="/products/{{id}}/delete" class="inline" onsubmit="return confirm('Archive this product? Its history will be kept.')">
+                <button type="submit" class="text-amber-700 hover:underline">Archive</button>
+              </form>
+            {{/if}}
           </td>
           {{/if}}
         </tr>

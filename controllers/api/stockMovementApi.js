@@ -44,7 +44,7 @@ const listMovements = async (req, res) => {
   const perPage = Math.min(100, Math.max(1, parseInt(req.query.per_page) || 20));
   const { count, rows } = await StockMovement.findAndCountAll({
     where,
-    include: [Product, User],
+    include: [{ model: Product, paranoid: false }, User],
     order: [["createdAt", "DESC"]],
     limit: perPage,
     offset: (page - 1) * perPage
@@ -61,7 +61,7 @@ const listMovements = async (req, res) => {
 
 const movementsByProduct = async (req, res) => {
   const productId = parseIntOrNull(req.params.productId);
-  const product = await Product.findByPk(productId);
+  const product = await Product.findByPk(productId, { paranoid: false });
   if (!product) return ok(res, { error: "Product not found." }, 404);
   const movements = await StockMovement.findAll({
     where: { productId },

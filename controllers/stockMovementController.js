@@ -45,13 +45,14 @@ export const movementList = async (req, res) => {
   const pager = paginate(req.query, count);
   const movements = await StockMovement.findAll({
     where,
-    include: [Product, User],
+    include: [{ model: Product, paranoid: false }, User],
     order: [["createdAt", "DESC"]],
     limit: pager.limit,
     offset: pager.offset
   });
 
   const products = await Product.findAll({
+    paranoid: false,
     order: [["name", "ASC"]],
     attributes: ["id", "name"]
   });
@@ -77,7 +78,7 @@ export const movementList = async (req, res) => {
       id: m.id,
       transactionId: m.transactionId,
       parentTransactionId: m.parentTransactionId,
-      productName: m.Product ? m.Product.name : "(deleted)",
+      productName: m.Product ? m.Product.name : "(unknown)",
       productId: m.productId,
       userName: m.User ? m.User.name : "(unknown)",
       type: m.type,

@@ -33,6 +33,8 @@ import {
   createProduct,
   updateProduct,
   deleteProduct,
+  listArchivedProducts,
+  restoreProduct,
   adjustStock
 } from "../controllers/api/productApi.js";
 import {
@@ -77,12 +79,14 @@ router.get("/v1/health", (req, res) =>
 
 // Products
 router.get("/v1/products", listProducts);
+router.get("/v1/products/archived", canWrite, listArchivedProducts);
 router.get("/v1/products/low-stock", lowStock);
 router.get("/v1/products/:id", getProduct);
 router.post("/v1/products", canWrite, createProduct);
 router.put("/v1/products/:id", canWrite, updateProduct);
 router.patch("/v1/products/:id", canWrite, updateProduct);
 router.delete("/v1/products/:id", canWrite, deleteProduct);
+router.post("/v1/products/:id/restore", canWrite, restoreProduct);
 router.post("/v1/products/:id/adjust-stock", canWrite, adjustStock);
 
 // Categories

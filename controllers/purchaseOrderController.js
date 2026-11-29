@@ -180,7 +180,7 @@ export const poShow = async (req, res) => {
     include: [
       Supplier,
       User,
-      { model: PurchaseOrderItem, as: "items", include: [Product] }
+      { model: PurchaseOrderItem, as: "items", include: [{ model: Product, paranoid: false }] }
     ]
   });
   if (!order) return res.redirect("/purchase-orders");
