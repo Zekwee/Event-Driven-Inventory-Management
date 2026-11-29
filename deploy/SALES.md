@@ -1,6 +1,9 @@
 # Inventory sales and dashboard report
 
-Record sales at `/sales/new` (manager/admin). Each sale saves price and cost
+Use the cashier-style Point of Sale at `/sales/new` (manager/admin). Add products
+to the cart, adjust quantities and discount, choose payment and complete checkout.
+Cash payments save amount tendered and change; the receipt at `/sales/:id` is
+printable. Each sale saves price and cost
 snapshots, payment method, customer name if given, discount, and line items.
 The same database transaction deducts Product.quantity and writes a linked
 StockMovement with `referenceType=sale` and the numeric sale ID. Sales are

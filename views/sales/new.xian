@@ -1,22 +1,83 @@
 {{> head}}
 <body class="bg-gray-100"><div class="flex min-h-screen">{{> sidebar}}
-<main class="flex-1 p-8 overflow-auto">{{> flash}}<h1 class="text-2xl font-bold mb-6">Record Sale</h1>
-  <form method="POST" action="/sales" class="bg-white rounded-lg shadow p-6 max-w-2xl space-y-4">
-    <div><label class="block text-sm mb-1">Customer (optional)</label><input name="customer_name" maxlength="255" class="w-full p-2 border rounded"></div>
-    <div><label class="block text-sm mb-1">Payment method</label><select name="payment_method" required class="w-full p-2 border rounded"><option value="cash">Cash</option><option value="bank">Bank</option><option value="other">Other</option></select></div>
-    <div id="sale-lines"><div class="sale-line grid md:grid-cols-3 gap-3 mb-3">
-      <label class="md:col-span-2 text-sm">Product<select name="product_id" required class="w-full p-2 border rounded"><option value="">Select product</option>{{#each products}}<option value="{{id}}">{{name}} ({{sku}}) — {{price}}, stock {{quantity}}</option>{{/each}}</select></label>
-      <label class="text-sm">Quantity<input type="number" name="quantity" min="1" step="1" required class="w-full p-2 border rounded"></label>
-    </div></div>
-    <button type="button" id="add-line" class="text-blue-600 hover:underline">+ Add product</button>
-    <div><label class="block text-sm mb-1">Discount (whole sale)</label><input type="number" name="discount" min="0" step="0.01" value="0" required class="w-full p-2 border rounded"></div>
-    <p class="text-sm text-gray-600">The current product price and cost are saved with this sale. Stock decreases when you submit.</p>
-    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Record Sale</button>
-  </form>
-</main></div>{{> footer }}
-<script>document.getElementById('add-line').addEventListener('click', function () {
-  var row = document.querySelector('.sale-line').cloneNode(true);
-  row.querySelector('select').value = '';
-  row.querySelector('input').value = '';
-  document.getElementById('sale-lines').appendChild(row);
-});</script>
+<main class="flex-1 p-6 md:p-8 overflow-auto">{{> flash}}
+  <div class="flex justify-between items-center mb-6"><div><h1 class="text-2xl font-bold">Point of Sale</h1><p class="text-sm text-gray-500">Select products, take payment, and complete checkout.</p></div><a href="/sales" class="text-blue-600 hover:underline">Sales history</a></div>
+  <div class="grid xl:grid-cols-5 gap-6">
+    <section class="xl:col-span-3">
+      <label for="product-search" class="block font-medium mb-2">Search by product name or SKU</label>
+      <input id="product-search" type="search" class="w-full p-3 border rounded-lg mb-4" placeholder="Search products">
+      <div id="catalog" class="grid sm:grid-cols-2 gap-3 max-h-[70vh] overflow-y-auto">
+        {{#each products}}<button type="button" class="catalog-product bg-white rounded-lg shadow p-4 text-left hover:bg-blue-50 disabled:opacity-50" data-id="{{id}}" data-name="{{name}}" data-sku="{{sku}}" data-price="{{price}}" data-stock="{{quantity}}" {{#unless quantity}}disabled{{/unless}}>
+          <span class="block font-semibold">{{name}}</span><span class="block text-sm text-gray-500">{{sku}}</span><span class="block mt-2 text-blue-700 font-medium">{{priceText}}</span><span class="block text-xs text-gray-500">{{quantity}} available</span>
+        </button>{{else}}<p class="text-gray-500">No active products. Add a product before checkout.</p>{{/each}}
+      </div>
+    </section>
+    <section class="xl:col-span-2 bg-white rounded-lg shadow p-5 h-fit"><h2 class="text-lg font-semibold mb-4">Current sale</h2>
+      <form id="checkout-form" method="POST" action="/sales" class="space-y-4">
+        <div id="cart" class="space-y-3"></div>
+        <div class="border-t pt-4 space-y-2 text-sm"><p class="flex justify-between"><span>Subtotal</span><strong id="subtotal">$0.00</strong></p>
+          <label class="flex justify-between items-center gap-3">Discount<input id="discount" type="number" name="discount" min="0" step="0.01" value="0" class="w-28 p-2 border rounded text-right" required></label>
+          <p class="flex justify-between text-lg font-bold"><span>Total</span><span id="total">$0.00</span></p></div>
+        <label class="block text-sm">Customer (optional)<input name="customer_name" maxlength="255" class="block w-full p-2 border rounded mt-1"></label>
+        <label class="block text-sm">Payment method<select id="payment-method" name="payment_method" class="block w-full p-2 border rounded mt-1" required><option value="cash">Cash</option><option value="bank">Bank transfer</option><option value="other">Other</option></select></label>
+        <div id="cash-fields"><label class="block text-sm">Cash received<input id="cash-received" name="amount_tendered" type="number" min="0" step="0.01" class="block w-full p-2 border rounded mt-1" required></label><p class="flex justify-between text-sm mt-2"><span>Change</span><strong id="change">$0.00</strong></p></div>
+        <p id="checkout-error" class="text-sm text-red-700" role="alert" aria-live="polite"></p>
+        <button id="checkout-button" type="submit" class="w-full bg-blue-600 text-white p-3 rounded-lg disabled:opacity-50" disabled>Complete sale</button>
+      </form>
+    </section>
+  </div>
+</main></div>
+<script>
+(function () {
+  const catalog = Array.from(document.querySelectorAll('.catalog-product'));
+  const cart = new Map();
+  const cartEl = document.getElementById('cart');
+  const discountEl = document.getElementById('discount');
+  const receivedEl = document.getElementById('cash-received');
+  const paymentEl = document.getElementById('payment-method');
+  const submitEl = document.getElementById('checkout-button');
+  const format = cents => '$' + (cents / 100).toFixed(2);
+  function update() {
+    cartEl.replaceChildren(); let gross = 0;
+    for (const item of cart.values()) {
+      gross += item.price * item.quantity;
+      const row = document.createElement('div'); row.className = 'border-b pb-3 text-sm';
+      const name = document.createElement('p'); name.className = 'font-medium'; name.textContent = item.name;
+      const detail = document.createElement('p'); detail.className = 'text-gray-500'; detail.textContent = item.sku + ' · ' + format(item.price) + ' each';
+      const controls = document.createElement('div'); controls.className = 'flex items-center gap-2 mt-2';
+      const id = document.createElement('input'); id.type = 'hidden'; id.name = 'product_id'; id.value = item.id;
+      const qty = document.createElement('input'); qty.type = 'number'; qty.name = 'quantity'; qty.min = '1'; qty.max = String(item.stock); qty.step = '1'; qty.value = String(item.quantity); qty.className = 'w-20 p-2 border rounded'; qty.setAttribute('aria-label', 'Quantity for ' + item.name);
+      qty.addEventListener('change', () => { item.quantity = Math.min(item.stock, Math.max(1, Number(qty.value) || 1)); update(); });
+      const amount = document.createElement('strong'); amount.className = 'ml-auto'; amount.textContent = format(item.price * item.quantity);
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'text-red-600'; remove.textContent = 'Remove'; remove.setAttribute('aria-label', 'Remove ' + item.name);
+      remove.addEventListener('click', () => { cart.delete(item.id); update(); });
+      controls.append(id, qty, amount, remove); row.append(name, detail, controls); cartEl.append(row);
+    }
+    if (!cart.size) { const empty = document.createElement('p'); empty.className = 'text-sm text-gray-500'; empty.textContent = 'Cart is empty. Select a product.'; cartEl.append(empty); }
+    const discount = Math.round(Number(discountEl.value || 0) * 100);
+    const total = Math.max(0, gross - discount);
+    const cash = paymentEl.value === 'cash';
+    document.getElementById('cash-fields').hidden = !cash; receivedEl.required = cash;
+    document.getElementById('subtotal').textContent = format(gross);
+    document.getElementById('total').textContent = format(total);
+    const received = Math.round(Number(receivedEl.value || 0) * 100);
+    document.getElementById('change').textContent = format(Math.max(0, received - total));
+    const error = !cart.size ? 'Add a product.' : discount < 0 || discount > gross ? 'Discount exceeds subtotal.' : cash && received < total ? 'Cash received is less than total.' : '';
+    document.getElementById('checkout-error').textContent = error; submitEl.disabled = Boolean(error);
+  }
+  catalog.forEach(button => button.addEventListener('click', () => {
+    const id = button.dataset.id;
+    const item = cart.get(id) || { id, name: button.dataset.name, sku: button.dataset.sku, price: Math.round(Number(button.dataset.price) * 100), stock: Number(button.dataset.stock), quantity: 0 };
+    if (item.quantity < item.stock) item.quantity++;
+    cart.set(id, item); update();
+  }));
+  document.getElementById('product-search').addEventListener('input', event => {
+    const query = event.target.value.toLowerCase();
+    catalog.forEach(button => { button.hidden = !(button.dataset.name.toLowerCase().includes(query) || button.dataset.sku.toLowerCase().includes(query)); });
+  });
+  [discountEl, receivedEl, paymentEl].forEach(el => el.addEventListener('input', update));
+  document.getElementById('checkout-form').addEventListener('submit', event => { update(); if (submitEl.disabled) event.preventDefault(); else submitEl.disabled = true; });
+  update();
+})();
+</script>
+{{> footer }}

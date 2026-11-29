@@ -14,7 +14,7 @@ export function saleTotals(lines, discount) {
   return { gross, cost, total: gross - discount };
 }
 
-export async function recordSale({ userId, customerName, paymentMethod, discount = 0, items }) {
+export async function recordSale({ userId, customerName, paymentMethod, discount = 0, amountTendered, items }) {
   if (!['cash', 'bank', 'other'].includes(paymentMethod)) throw new Error('Choose a payment method.');
   if (!Array.isArray(items) || !items.length) throw new Error('Add at least one product.');
   const requested = items.map(item => ({ productId: Number(item.productId), quantity: Number(item.quantity) }));
@@ -30,8 +30,12 @@ export async function recordSale({ userId, customerName, paymentMethod, discount
       lines.push({ product, quantity: item.quantity, unitPrice: cents(product.unitPrice), unitCost: cents(product.costPrice) });
     }
     const { gross, cost, total } = saleTotals(lines, discountCents);
+    const tenderedCents = paymentMethod === 'cash' ? cents(amountTendered) : null;
+    if (paymentMethod === 'cash' && tenderedCents < total) throw new Error('Cash received is less than the total.');
     const sale = await Sale.create({ userId, customerName: String(customerName || '').trim() || null,
-      paymentMethod, gross: gross / 100, discount: discountCents / 100, total: total / 100, cost: cost / 100 }, { transaction });
+      paymentMethod, gross: gross / 100, discount: discountCents / 100, total: total / 100, cost: cost / 100,
+      amountTendered: tenderedCents === null ? null : tenderedCents / 100,
+      changeAmount: tenderedCents === null ? null : (tenderedCents - total) / 100 }, { transaction });
     for (const line of lines) {
       await SaleItem.create({ saleId: sale.id, productId: line.product.id, sku: line.product.sku,
         name: line.product.name, quantity: line.quantity, unitPrice: line.unitPrice / 100,

@@ -10,7 +10,9 @@ export const Sale = sequelize.define('Sale', {
   gross: { type: DataTypes.DECIMAL(12, 2), allowNull: false },
   discount: { type: DataTypes.DECIMAL(12, 2), allowNull: false, defaultValue: 0 },
   total: { type: DataTypes.DECIMAL(12, 2), allowNull: false },
-  cost: { type: DataTypes.DECIMAL(12, 2), allowNull: false }
+  cost: { type: DataTypes.DECIMAL(12, 2), allowNull: false },
+  amountTendered: { type: DataTypes.DECIMAL(12, 2), allowNull: true },
+  changeAmount: { type: DataTypes.DECIMAL(12, 2), allowNull: true }
 });
 
 export const SaleItem = sequelize.define('SaleItem', {

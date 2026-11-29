@@ -13,8 +13,8 @@ export async function salesPage(req, res) {
 
 export async function newSalePage(req, res) {
   const products = await Product.findAll({ where: { isActive: true }, order: [['name', 'ASC']] });
-  res.render('sales/new', { title: 'Record Sale', products: products.map(p => ({ id: p.id, name: p.name,
-    sku: p.sku, quantity: p.quantity, price: money(p.unitPrice) })) });
+  res.render('sales/new', { title: 'Point of Sale', products: products.map(p => ({ id: p.id, name: p.name,
+    sku: p.sku, quantity: p.quantity, price: Number(p.unitPrice).toFixed(2), priceText: money(p.unitPrice) })) });
 }
 
 export async function createSale(req, res) {
@@ -23,7 +23,8 @@ export async function createSale(req, res) {
     const quantities = [].concat(req.body.quantity || []);
     const items = raw.map((productId, index) => ({ productId, quantity: quantities[index] }));
     const sale = await recordSale({ userId: req.user.id, customerName: req.body.customer_name,
-      paymentMethod: req.body.payment_method, discount: req.body.discount || 0, items });
+      paymentMethod: req.body.payment_method, discount: req.body.discount || 0,
+      amountTendered: req.body.amount_tendered, items });
     req.flash('success_msg', `Sale ${sale.transactionId} recorded.`);
     res.redirect(`/sales/${sale.id}`);
   } catch (error) {
@@ -39,7 +40,9 @@ export async function saleShow(req, res) {
     sale: { transactionId: sale.transactionId, customerName: sale.customerName || 'Walk-in',
       paymentMethod: sale.paymentMethod, date: formatDateTime(sale.createdAt), gross: money(sale.gross),
       discount: money(sale.discount), total: money(sale.total), cost: money(sale.cost),
-      profit: money(Number(sale.total) - Number(sale.cost)) },
+      profit: money(Number(sale.total) - Number(sale.cost)),
+      amountTendered: sale.amountTendered == null ? null : money(sale.amountTendered),
+      changeAmount: sale.changeAmount == null ? null : money(sale.changeAmount) },
     items: sale.items.map(i => ({ name: i.name, sku: i.sku, quantity: i.quantity,
       unitPrice: money(i.unitPrice), lineTotal: money(i.lineTotal) })) });
 }

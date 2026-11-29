@@ -15,6 +15,7 @@
     "migrate:inventory": "node inventoryMigrate.js",
     "schema:setup": "node deploy/schema-setup.js",
     "schema:sales": "node deploy/schema-sales.js",
+    "schema:pos": "node deploy/schema-pos.js",
     "admin:create": "node deploy/create-admin.js",
     "test:deployment": "node --test tests/deployment.test.js",
     "seed": "node seed.js",

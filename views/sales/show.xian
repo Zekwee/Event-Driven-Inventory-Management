@@ -1,8 +1,8 @@
 {{> head}}
 <body class="bg-gray-100"><div class="flex min-h-screen">{{> sidebar}}
-<main class="flex-1 p-8 overflow-auto"><a href="/sales" class="text-blue-600 hover:underline">Back to Sales</a>
+<main class="flex-1 p-8 overflow-auto"><div class="print:hidden flex justify-between"><a href="/sales" class="text-blue-600 hover:underline">Back to Sales</a><button type="button" onclick="window.print()" class="bg-blue-600 text-white px-4 py-2 rounded">Print receipt</button></div>
   <h1 class="text-2xl font-bold mt-4 mb-4">{{sale.transactionId}}</h1>
   <div class="bg-white rounded-lg shadow p-6 mb-4"><p>Customer: {{sale.customerName}}</p><p>Payment: {{sale.paymentMethod}}</p><p>Date: {{sale.date}}</p></div>
   <div class="bg-white rounded-lg shadow p-6 mb-4 overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left border-b"><th class="py-2">Product</th><th>SKU</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>{{#each items}}<tr class="border-b"><td class="py-2">{{name}}</td><td>{{sku}}</td><td>{{quantity}}</td><td>{{unitPrice}}</td><td>{{lineTotal}}</td></tr>{{/each}}</tbody></table></div>
-  <div class="bg-white rounded-lg shadow p-6"><p>Gross: {{sale.gross}}</p><p>Discount: {{sale.discount}}</p><p class="font-bold">Net sales: {{sale.total}}</p><p>Cost: {{sale.cost}}</p><p>Gross profit: {{sale.profit}}</p></div>
-</main></div>{{> footer }}
+  <div class="bg-white rounded-lg shadow p-6"><p>Gross: {{sale.gross}}</p><p>Discount: {{sale.discount}}</p><p class="font-bold">Total paid: {{sale.total}}</p>{{#if sale.amountTendered}}<p>Cash received: {{sale.amountTendered}}</p><p>Change: {{sale.changeAmount}}</p>{{/if}}</div>
+</main></div><style>@media print { aside, .print\:hidden { display: none !important; } body { background: white !important; } main { padding: 0 !important; } .shadow { box-shadow: none !important; } }</style>{{> footer }}

@@ -1,8 +1,8 @@
 {{> head}}
 <body class="bg-gray-100"><div class="flex min-h-screen">{{> sidebar}}
 <main class="flex-1 p-8 overflow-auto">{{> flash}}
-  <div class="flex justify-between items-center mb-6"><h1 class="text-2xl font-bold">Sales</h1>
-    {{#if canManage}}<a href="/sales/new" class="bg-blue-600 text-white px-4 py-2 rounded">Record Sale</a>{{/if}}</div>
+  <div class="flex justify-between items-center mb-6"><h1 class="text-2xl font-bold">Sales History</h1>
+    {{#if canManage}}<a href="/sales/new" class="bg-blue-600 text-white px-4 py-2 rounded">Open POS</a>{{/if}}</div>
   <div class="bg-white rounded-lg shadow overflow-x-auto"><table class="w-full text-sm">
     <thead><tr class="text-left border-b bg-gray-50"><th class="p-3">Sale ID</th><th>Customer</th><th>Payment</th><th>Total</th><th>Date</th></tr></thead>
     <tbody>{{#each sales}}<tr class="border-b"><td class="p-3"><a class="text-blue-600 hover:underline" href="/sales/{{id}}">{{transactionId}}</a></td><td>{{customerName}}</td><td>{{paymentMethod}}</td><td>{{total}}</td><td>{{date}}</td></tr>

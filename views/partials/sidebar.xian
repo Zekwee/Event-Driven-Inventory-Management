@@ -10,7 +10,8 @@
     <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/categories">Categories</a>
     <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/suppliers">Suppliers</a>
     <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/purchase-orders">Purchase Orders</a>
-    <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/sales">Sales</a>
+    {{#if canManage}}<a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/sales/new">Point of Sale</a>{{/if}}
+    <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/sales">Sales History</a>
     <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/stock-movements">Stock Movements</a>
     <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/stock-levels">Stock Levels</a>
     <a class="navlink block px-3 py-2 rounded hover:bg-slate-700" href="/warehouses">Warehouses</a>
