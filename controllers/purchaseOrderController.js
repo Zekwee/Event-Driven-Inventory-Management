@@ -40,6 +40,7 @@ import {
 } from "../services/purchaseOrderService.js";
 import { paginate, money, formatDate, statusBadge } from "./helpers.js";
 import { syncSupplySuppliers } from '../services/supplySupplierMirror.js';
+import { fetchSupplyOrders } from '../services/supplyClient.js';
 
 const nextActions = (status) => {
   const actions = {
@@ -106,6 +107,29 @@ const validateOrder = async (body) => {
 };
 
 export const poList = async (req, res) => {
+  if (req.query.source === 'supply') {
+    res.set('Cache-Control', 'no-store');
+    try {
+      const payload = await fetchSupplyOrders();
+      const orders = payload.data.map(order => ({
+        orderNumber: order.orderNumber,
+        name: order.name || '-',
+        supplierName: order.supplier?.name || '-',
+        status: order.status || '-',
+        projectSite: order.projectSite || '-',
+        expectedDeliveryDate: order.expectedDeliveryDate || '-',
+        items: order.items.map(item => ({
+          name: item.product?.name || '-',
+          sku: item.product?.productCode || '-',
+          quantity: item.quantity,
+          quantityReceived: item.quantityReceived ?? 0
+        }))
+      }));
+      return res.render('purchase-orders/supply', { title: 'Supplier Purchase Orders', orders, exportedAt: payload.exportedAt });
+    } catch (error) {
+      return res.status(503).render('purchase-orders/supply', { title: 'Supplier Purchase Orders', integrationError: error.message });
+    }
+  }
   if (process.env.SUPPLY_API_BASE_URL) {
     try { await syncSupplySuppliers(); } catch { /* Existing local orders remain readable. */ }
   }

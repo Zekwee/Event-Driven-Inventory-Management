@@ -49,6 +49,7 @@
           <td class="p-3">
             <a href="/products/{{id}}" class="text-blue-600 hover:underline font-medium">{{name}}</a>
             <p class="text-xs text-gray-500">{{sku}}</p>
+            <a href="/stock-movements?product_id={{id}}" class="text-xs text-blue-600 hover:underline">Product history</a>
           </td>
           <td class="p-3">{{categoryName}}</td>
           <td class="p-3">{{supplierName}}</td>

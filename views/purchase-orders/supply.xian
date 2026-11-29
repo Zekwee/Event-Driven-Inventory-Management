@@ -1,0 +1,31 @@
+{{> head}}
+<body class="bg-gray-100">
+<div class="flex min-h-screen">
+  {{> sidebar}}
+  <main class="flex-1 p-8 overflow-auto">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold">Purchase Orders from Supplier</h1>
+      <a href="/purchase-orders" class="text-blue-600 hover:underline">Inventory POs</a>
+    </div>
+    {{#if integrationError}}
+      <p class="bg-red-100 text-red-800 p-4 rounded">{{integrationError}}</p>
+    {{else}}
+      <p class="text-sm text-gray-600 mb-4">Live Supplier data. Updated: {{exportedAt}}</p>
+      {{#each orders}}
+      <article class="bg-white rounded-lg shadow p-5 mb-4">
+        <div class="flex justify-between gap-4">
+          <div><h2 class="font-semibold">{{orderNumber}} — {{name}}</h2><p class="text-sm text-gray-600">{{supplierName}} · {{projectSite}}</p></div>
+          <div class="text-sm text-right"><p>{{status}}</p><p class="text-gray-500">Expected: {{expectedDeliveryDate}}</p></div>
+        </div>
+        <div class="overflow-x-auto mt-4"><table class="w-full text-sm">
+          <thead><tr class="text-left border-b text-gray-500"><th class="py-2">Product</th><th>Code</th><th>Ordered</th><th>Received</th></tr></thead>
+          <tbody>{{#each items}}<tr class="border-b"><td class="py-2">{{name}}</td><td>{{sku}}</td><td>{{quantity}}</td><td>{{quantityReceived}}</td></tr>{{/each}}</tbody>
+        </table></div>
+      </article>
+      {{else}}
+      <p class="bg-white rounded-lg shadow p-6 text-gray-500">No purchase orders in Supplier yet.</p>
+      {{/each}}
+    {{/if}}
+  </main>
+</div>
+{{> footer }}

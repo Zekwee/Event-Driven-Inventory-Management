@@ -65,7 +65,10 @@
     {{/if}}
 
     <div class="bg-white rounded-lg shadow p-4 {{#if canManage}}lg:col-span-2{{else}}lg:col-span-3{{/if}}">
-      <h2 class="font-semibold mb-3">Recent Movements</h2>
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="font-semibold">Recent Movements</h2>
+        <a href="/stock-movements?product_id={{product.id}}" class="text-blue-600 hover:underline text-sm">View full product history</a>
+      </div>
       <table class="w-full text-sm">
         <thead>
           <tr class="text-left text-gray-500 border-b">

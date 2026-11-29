@@ -43,5 +43,8 @@ shows that name. A fresh Inventory database still needs a category before a
 product can be created. The key is never sent to the browser; no new CORS origin
 is required for this server-to-server call.
 
-Orders/receipts are documented in the handoff but not displayed or posted by
-this supplier-list integration. No stock changes are made.
+Open `/purchase-orders?source=supply` for live,
+read-only Supplier purchase orders and their line items. Inventory purchase
+orders stay at `/purchase-orders`. Product pages link to their complete,
+paginated stock movement history through `/stock-movements?product_id=<id>`.
+Supplier receipts are not posted to Inventory stock by these views.
