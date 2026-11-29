@@ -34,6 +34,7 @@ import {
 } from "../models/index.js";
 import { adjustStock as applyStockAdjustment } from "../services/stockService.js";
 import { syncSupplySuppliers } from '../services/supplySupplierMirror.js';
+import { transactionReference } from '../models/transactionReference.js';
 import { paginate, money, formatDateTime, stockBadge, typeBadge } from "./helpers.js";
 
 const lowStockWhere = () => ({
@@ -189,7 +190,7 @@ export const productShow = async (req, res) => {
       userName: m.User ? m.User.name : "(unknown)",
       referenceText: m.referenceType === "purchase_order"
         ? `PO #${m.referenceId}`
-        : "Manual",
+        : m.referenceType === 'sale' ? transactionReference('SAL', m.referenceId) : 'Manual',
       dateText: formatDateTime(m.createdAt)
     }))
   });

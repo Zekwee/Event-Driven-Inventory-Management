@@ -26,6 +26,7 @@
 import { Op } from "sequelize";
 import { Product, User, StockMovement } from "../models/index.js";
 import { paginate, formatDateTime, typeBadge } from "./helpers.js";
+import { transactionReference } from '../models/transactionReference.js';
 
 const TYPES = ["in", "out", "adjustment", "return"];
 
@@ -85,7 +86,7 @@ export const movementList = async (req, res) => {
       reason: m.reason || "-",
       referenceText: m.referenceType === "purchase_order"
         ? `PO #${m.referenceId}`
-        : "Manual",
+        : m.referenceType === 'sale' ? transactionReference('SAL', m.referenceId) : 'Manual',
       dateText: formatDateTime(m.createdAt)
     })),
     pagination: pager.view,

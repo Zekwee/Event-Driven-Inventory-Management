@@ -34,6 +34,7 @@ import { productList, lowStockPage, productShow, newProductPage, editProductPage
 import { poList, poShow, newPoPage, editPoPage, createPo, updatePo, deletePo, updatePoStatus } from "../controllers/purchaseOrderController.js";
 import { movementList } from "../controllers/stockMovementController.js";
 import { reportsPage } from "../controllers/reportController.js";
+import { salesPage, newSalePage, createSale, saleShow } from '../controllers/salesController.js';
 import { apiKeyList, createApiKey, revokeApiKey } from "../controllers/apiKeyController.js";
 import { warehousePage, createWarehouse, stockLevelsPage } from "../controllers/inventoryController.js";
 
@@ -57,6 +58,10 @@ router.get("/logout", logoutUser);
 
 // Dashboard — every signed-in role can view
 router.get("/dashboard", requireAuth, w(dashboardPage));
+router.get('/sales', requireAuth, w(salesPage));
+router.get('/sales/new', ...canWrite, w(newSalePage));
+router.post('/sales', ...canWrite, w(createSale));
+router.get('/sales/:id', requireAuth, w(saleShow));
 
 // Categories — all can read, admin/manager can write
 router.get("/categories", requireAuth, w(categoryList));

@@ -32,6 +32,7 @@ import { PurchaseOrder } from "./purchaseOrderModel.js";
 import { PurchaseOrderItem } from "./purchaseOrderItemModel.js";
 import { StockMovement } from "./stockMovementModel.js";
 import { ApiKey } from "./apiKeyModel.js";
+import { Sale, SaleItem } from './saleModel.js';
 import { Warehouse, StockBalance, InventoryMovement, ReorderRule } from "./inventoryModel.js";
 
 Category.belongsTo(Category, { as: "parent", foreignKey: "parentId", onDelete: "SET NULL" });
@@ -45,6 +46,11 @@ Product.belongsTo(Category, { foreignKey: { name: "categoryId", allowNull: false
 Product.belongsTo(Supplier, { foreignKey: "supplierId", onDelete: "SET NULL" });
 Product.hasMany(StockMovement, { foreignKey: "productId" });
 Product.hasMany(PurchaseOrderItem, { foreignKey: "productId" });
+Product.hasMany(SaleItem, { foreignKey: 'productId' });
+Sale.belongsTo(User, { foreignKey: { name: 'userId', allowNull: false }, onDelete: 'RESTRICT' });
+Sale.hasMany(SaleItem, { as: 'items', foreignKey: 'saleId', onDelete: 'RESTRICT' });
+SaleItem.belongsTo(Sale, { foreignKey: { name: 'saleId', allowNull: false }, onDelete: 'RESTRICT' });
+SaleItem.belongsTo(Product, { foreignKey: { name: 'productId', allowNull: false }, onDelete: 'RESTRICT' });
 
 PurchaseOrder.belongsTo(Supplier, { foreignKey: { name: "supplierId", allowNull: false }, onDelete: "RESTRICT" });
 PurchaseOrder.belongsTo(User, { foreignKey: { name: "userId", allowNull: false }, onDelete: "RESTRICT" });
@@ -75,6 +81,6 @@ export {
   PurchaseOrder,
   PurchaseOrderItem,
   StockMovement,
-  ApiKey
+  ApiKey, Sale, SaleItem
   ,Warehouse, StockBalance, InventoryMovement, ReorderRule
 };

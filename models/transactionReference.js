@@ -1,7 +1,7 @@
 import { DataTypes } from 'sequelize';
 
 export function transactionReference(kind, id) {
-  if (!['STK', 'PO', 'WHM'].includes(kind)) throw new Error('Unknown transaction kind.');
+  if (!['STK', 'PO', 'WHM', 'SAL'].includes(kind)) throw new Error('Unknown transaction kind.');
   if (id == null) return null;
   if (!/^[1-9]\d*$/.test(String(id))) throw new Error('Invalid transaction record ID.');
   return `INV-${kind}-${String(id).padStart(10, '0')}`;

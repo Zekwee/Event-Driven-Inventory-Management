@@ -1,0 +1,22 @@
+{{> head}}
+<body class="bg-gray-100"><div class="flex min-h-screen">{{> sidebar}}
+<main class="flex-1 p-8 overflow-auto">{{> flash}}<h1 class="text-2xl font-bold mb-6">Record Sale</h1>
+  <form method="POST" action="/sales" class="bg-white rounded-lg shadow p-6 max-w-2xl space-y-4">
+    <div><label class="block text-sm mb-1">Customer (optional)</label><input name="customer_name" maxlength="255" class="w-full p-2 border rounded"></div>
+    <div><label class="block text-sm mb-1">Payment method</label><select name="payment_method" required class="w-full p-2 border rounded"><option value="cash">Cash</option><option value="bank">Bank</option><option value="other">Other</option></select></div>
+    <div id="sale-lines"><div class="sale-line grid md:grid-cols-3 gap-3 mb-3">
+      <label class="md:col-span-2 text-sm">Product<select name="product_id" required class="w-full p-2 border rounded"><option value="">Select product</option>{{#each products}}<option value="{{id}}">{{name}} ({{sku}}) — {{price}}, stock {{quantity}}</option>{{/each}}</select></label>
+      <label class="text-sm">Quantity<input type="number" name="quantity" min="1" step="1" required class="w-full p-2 border rounded"></label>
+    </div></div>
+    <button type="button" id="add-line" class="text-blue-600 hover:underline">+ Add product</button>
+    <div><label class="block text-sm mb-1">Discount (whole sale)</label><input type="number" name="discount" min="0" step="0.01" value="0" required class="w-full p-2 border rounded"></div>
+    <p class="text-sm text-gray-600">The current product price and cost are saved with this sale. Stock decreases when you submit.</p>
+    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Record Sale</button>
+  </form>
+</main></div>{{> footer }}
+<script>document.getElementById('add-line').addEventListener('click', function () {
+  var row = document.querySelector('.sale-line').cloneNode(true);
+  row.querySelector('select').value = '';
+  row.querySelector('input').value = '';
+  document.getElementById('sale-lines').appendChild(row);
+});</script>
